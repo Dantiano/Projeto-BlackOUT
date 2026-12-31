@@ -1,58 +1,81 @@
-# PROJECT BLACKOUT — Arquitetura Base (Fase 01)
+# PROJECT BLACKOUT — Arquitetura Base (Fases 01–02)
 
-## Baseline Tecnológico (Projeto Nativo)
+## Baseline Tecnológico
 - **Engine:** Godot 4.8-stable
 - **Linguagem:** GDScript tipado
-- **Renderizador de referência:** Mobile (`renderer/rendering_method="mobile"`)
-- **Fallback Web:** Compatibility (`renderer/rendering_method.web="gl_compatibility"`)
-- **Física 3D:** `GodotPhysics3D` (gravidade `9.8`, vetor `(0, -1, 0)`)
-- **Display:** `1280x720`, `stretch/mode="canvas_items"`, `stretch/aspect="expand"`, orientação landscape (`0`)
+- **Renderizador:** Mobile (renderer/rendering_method="mobile")
+- **Física:** GodotPhysics3D, gravidade padrão de 9,8 m/s²
 - **Plataformas-alvo:** PC (Windows) e Android
+- **Entradas:** teclado/mouse, gamepad e touch virtual
 
 ## Separação Nativo vs. Protótipo Web
-- O jogo principal reside exclusivamente em `project.godot`, `scenes/`, `scripts/`, `resources/`, `assets/`, `shaders/` e `tests/`.
-- Os arquivos em `src/`, `index.html`, `package.json`, `vite.config.ts` e `tsconfig.json` pertencem **apenas ao protótipo visual Web (React/Three.js)** usado como referência de interface, cenário industrial e hierarquia de diagnóstico.
-- Nenhuma lógica de jogo deve depender de JavaScript, TypeScript ou React.
+- O jogo principal reside em project.godot, scenes/, scripts/, resources/, assets/, shaders/ e tests/.
+- src/, index.html, package.json, vite.config.ts e tsconfig.json pertencem apenas ao protótipo visual Web (React/Three.js).
+- Nenhuma lógica de gameplay nativa depende de JavaScript, TypeScript ou React.
 
 ## Regras Arquiteturais
-1. Sistemas de gameplay não devem ler hardware diretamente; usam `InputRouter`.
-2. `InputRouter` é a fachada agnóstica a dispositivo (teclado/mouse, gamepad e touch virtual).
-3. Autoloads globais ficam restritos a quatro serviços: `GameManager`, `SceneManager`, `SettingsManager` e `InputRouter`.
-4. Sistemas locais de cena permanecem filhos das suas respectivas cenas.
-5. Dados de armas, bots e balanceamento usarão `Resource` customizados (Fase 02+).
+1. Sistemas de gameplay não leem hardware diretamente; usam InputRouter.
+2. InputRouter é a fachada agnóstica a dispositivo e a única interface de ações para teclado/mouse, gamepad e touch.
+3. Autoloads globais ficam restritos a GameManager, SceneManager, SettingsManager e InputRouter.
+4. Sistemas locais permanecem filhos das cenas correspondentes.
+5. Dados de armas, bots e balanceamento usarão Resource customizados.
 6. Nenhuma lógica de gameplay dentro de scripts de UI.
-7. Sem scripts monolíticos.
-8. Cada fase deve passar por verificação funcional, integração, regressão e desempenho antes do avanço.
+7. Responsabilidade única; sem scripts monolíticos.
+8. Cada fase exige testes funcionais, integração, regressão e desempenho.
 
 ## Autoloads Oficiais
-| Autoload | Script | Responsabilidade |
-|---|---|---|
-| `GameManager` | `res://scripts/core/game_manager.gd` | Estado global (`BOOT`, `MENU`, `LOADING`, `IN_MATCH`, `PAUSED`, `RESULTS`), `previous_state` e sinal `game_state_changed`. |
-| `SceneManager` | `res://scripts/core/scene_manager.gd` | Transições centralizadas com validação de `PackedScene`, bloqueio de concorrência aguardando `process_frame`, restauração de estado em erro e sinais `started`/`finished`/`failed`. |
-| `SettingsManager` | `res://scripts/core/settings_manager.gd` | Persistência em `user://blackout_settings.cfg`, validação de tipos finitos e `quality_preset` (`low`/`medium`/`high`), recuperação de corrupção, `reset_to_defaults()` e sinal `settings_changed`. |
-| `InputRouter` | `res://scripts/input/input_router.gd` | Fachada unificada de ações/vetores, filtro de echo de teclado e drift de analógico, leitura dinâmica de gamepads conectados, `is_action_just_released()`, `get_action_strength()` e API virtual de touch. |
+| Autoload | Responsabilidade |
+|---|---|
+| GameManager | Estado global da aplicação e partida. |
+| SceneManager | Transições centralizadas e protegidas contra concorrência. |
+| SettingsManager | Persistência e validação das configurações do usuário. |
+| InputRouter | Ações, vetores, look delta, detecção do dispositivo e API virtual touch. |
 
-## Mapeamento InputMap Auditado (Godot 4.8)
-Valores baseados nos enums oficiais `@GlobalScope.Key` e `@GlobalScope.JoyButton` / `JoyAxis` do Godot 4:
+## Fase 01 — Fundação
+- Projeto nativo Godot 4.8-stable.
+- Autoloads, InputMap, boot scene e SettingsManager.
+- Relatórios: docs/test_reports/PHASE_01_AUDIT.md e PHASE_01_RUNTIME_TESTS.md.
+- Resultado registrado: 95 testes aprovados; GPU real, gamepad físico e Android permanecem pendentes.
 
-| Ação | Teclado / Mouse | Gamepad (SDL) | Observação |
-|---|---|---|---|
-| `move_forward` | `W` (`87`), `Up` (`4194320`) | Left Stick Y− (`axis 1`, `-1.0`) | Eixo adicionado na auditoria |
-| `move_back` | `S` (`83`), `Down` (`4194322`) | Left Stick Y+ (`axis 1`, `1.0`) | Eixo adicionado na auditoria |
-| `move_left` | `A` (`65`), `Left` (`4194319`) | Left Stick X− (`axis 0`, `-1.0`) | Eixo adicionado na auditoria |
-| `move_right` | `D` (`68`), `Right` (`4194321`) | Left Stick X+ (`axis 0`, `1.0`) | Eixo adicionado na auditoria |
-| `fire` | Mouse Left (`1`) | RT / R2 (`axis 5`, `1.0`) | Corrigido (era L3 `button 7`) |
-| `aim` | Mouse Right (`2`) | LT / L2 (`axis 4`, `1.0`) | Corrigido (colidia com `pause` em `button 6`) |
-| `reload` | `R` (`82`) | `X` (`button 2`) | Corrigido (era Back `button 4`) |
-| `jump` | `Space` (`32`) | `A` (`button 0`) | OK |
-| `crouch` | `C` (`67`) | `B` (`button 1`) | OK |
-| `sprint` | `Shift` (`4194325`) | `L3` (`button 7`) | Separado de `slide` |
-| `slide` | `Ctrl` (`4194326`) | `R3` (`button 8`) | Separado de `sprint` e `crouch` |
-| `switch_weapon` | `Q` (`81`) | `Y` (`button 3`) | OK |
-| `interact` | `E` (`69`) | `RB` / `R1` (`button 10`) | Separado de `reload` |
-| `pause` | `Esc` (`4194305`) | `Start` (`button 6`) | Sem conflito com `aim` |
+## Fase 02 — FPS Controller
 
-Nota: controles touch devem invocar `InputRouter.set_virtual_action()` e `InputRouter.submit_virtual_look()` sem criar lógica de gameplay paralela. Sensibilidade e inversão de eixo Y serão aplicadas pelo controlador de câmera na Fase 02.
+### Hierarquia do Player
+~~~text
+Player (CharacterBody3D)
+├── CollisionShape3D (CapsuleShape3D)
+├── CameraPivot (Node3D, CameraController)
+│   └── Camera3D
+└── MovementController (Node)
+~~~
 
-## Escopo Atual
-Somente Fase 01 (fundação técnica). Sem player controller, armas, combate, IA de bots ou mapa de produção.
+### Responsabilidades
+- PlayerController: coordena o corpo físico e os componentes locais.
+- MovementController: aceleração/desaceleração, velocidade de caminhada/corrida, salto, gravidade e agachamento físico. O capsule e a câmera ajustam a altura progressivamente; a expansão para ficar em pé verifica obstruções.
+- CameraController: yaw no corpo, pitch limitado no pivô, sensibilidade de mouse, look por touch e look rate por gamepad; respeita inversão do eixo Y.
+- TouchControls: joystick virtual esquerdo, região de look à direita e botões de ações. Apenas envia ações ao InputRouter; não implementa física ou gameplay.
+
+### Valores iniciais de movimentação
+| Parâmetro | Valor |
+|---|---:|
+| Caminhada | 5,2 m/s |
+| Corrida | 8,0 m/s |
+| Agachado | 2,8 m/s |
+| Aceleração no chão | 24 m/s² |
+| Desaceleração no chão | 30 m/s² |
+| Aceleração no ar | 7 m/s² |
+| Impulso de salto | 4,6 m/s |
+| Altura cápsula em pé | 1,8 m |
+| Altura cápsula agachado | 1,12 m |
+| FOV inicial | 80° |
+| Limite vertical da câmera | −85° a +85° |
+
+Os valores são parâmetros iniciais de protótipo, não balanceamento final. O slide permanece reservado para uma iteração posterior, pois exige validação própria de impulso, atrito, janela de cancelamento e colisão.
+
+### Cena de teste
+- Cena do jogador: scenes/player/player.tscn.
+- Arena de validação: scenes/player/player_test.tscn.
+- A cena de boot da Fase 01 permanece como cena principal do projeto. Para testar o controlador, abra player_test.tscn e execute a cena (F6).
+- Testes automatizados: godot --headless --path . --script res://tests/phase_02_runner.gd.
+
+## Escopo não incluído na Fase 02
+Armas/viewmodel, disparo, dano, bots, mapa de produção, multiplayer e sistema final de HUD. Esses sistemas não devem ser antecipados nesta fase.
