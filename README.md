@@ -38,6 +38,7 @@ Autoloads, InputMap, configurações persistentes, cena de boot e testes automat
 ### Blockout de cenário — LOG-01 (EM VALIDAÇÃO)
 - Cena independente: `scenes/maps/logistics_blockout.tscn`.
 - Planta e critérios de teste: `docs/art_direction/LOGISTICS_BLOCKOUT_PLAN.md`.
+- Protocolo de homologação funcional: `docs/testing/LOG01_HOMOLOGATION_PROTOCOL.md`.
 - Direção de arte: `docs/art_direction/SCENARIO_ART_DIRECTION.md`.
 - O blockout instancia o Player e o CombatDummy existentes; não substitui a arena de testes nem a cena principal.
 - Para executar: abra `scenes/maps/logistics_blockout.tscn` no editor e use **F6**. A cena principal de boot permanece inalterada.
