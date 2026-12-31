@@ -49,10 +49,10 @@ Player (CharacterBody3D)
 ~~~
 
 ### Responsabilidades
-- PlayerController: coordena o corpo físico e os componentes locais.
-- MovementController: aceleração/desaceleração, velocidade de caminhada/corrida, salto, gravidade e agachamento físico. O capsule e a câmera ajustam a altura progressivamente; a expansão para ficar em pé verifica obstruções.
-- CameraController: yaw no corpo, pitch limitado no pivô, sensibilidade de mouse, look por touch e look rate por gamepad; respeita inversão do eixo Y.
-- TouchControls: joystick virtual esquerdo, região de look à direita e botões de ações. Apenas envia ações ao InputRouter; não implementa física ou gameplay.
+- PlayerController: coordena o corpo físico, os componentes locais e `reset_state()` para reinício limpo da arena.
+- MovementController: aceleração/desaceleração no chão e no ar (`air_deceleration`), velocidade de caminhada/corrida, salto em piso plano/inclinado, gravidade e agachamento físico (`is_crouching` + sinal `crouch_state_changed`). Pré-aloca query física de teto livre e bloqueia sprint/salto enquanto fisicamente agachado sob obstáculos.
+- CameraController: yaw no corpo, pitch limitado no pivô, sensibilidade de mouse, look por touch, look rate por gamepad, inversão Y, drenagem de delta stale e `reset_look()`. Captura de mouse restrita ao desktop.
+- TouchControls: overlay responsivo (`1280×720` escalado entre `0.65` e `1.35`) com joystick esquerdo + knob visual, região de look à direita, botões de ação com redesenho ativo e limpeza automática em perda de foco/pausa (`clear_all_touches()`).
 
 ### Valores iniciais de movimentação
 | Parâmetro | Valor |
@@ -63,6 +63,7 @@ Player (CharacterBody3D)
 | Aceleração no chão | 24 m/s² |
 | Desaceleração no chão | 30 m/s² |
 | Aceleração no ar | 7 m/s² |
+| Desaceleração no ar | 2 m/s² |
 | Impulso de salto | 4,6 m/s |
 | Altura cápsula em pé | 1,8 m |
 | Altura cápsula agachado | 1,12 m |
@@ -72,10 +73,10 @@ Player (CharacterBody3D)
 Os valores são parâmetros iniciais de protótipo, não balanceamento final. O slide permanece reservado para uma iteração posterior, pois exige validação própria de impulso, atrito, janela de cancelamento e colisão.
 
 ### Cena de teste
-- Cena do jogador: scenes/player/player.tscn.
-- Arena de validação: scenes/player/player_test.tscn.
-- A cena de boot da Fase 01 permanece como cena principal do projeto. Para testar o controlador, abra player_test.tscn e execute a cena (F6).
-- Testes automatizados: godot --headless --path . --script res://tests/phase_02_runner.gd.
+- Cena do jogador: `scenes/player/player.tscn`.
+- Arena de validação: `scenes/player/player_test.tscn` (inclui piso plano, obstáculo `LowCeiling` com `1,35 m` livre e rampa `20°`).
+- A cena de boot da Fase 01 permanece como cena principal do projeto. Para testar o controlador, abra `player_test.tscn` e execute a cena (`F6`).
+- Testes automatizados: `godot --headless --path . --script res://tests/phase_02_runner.gd` (`40/40` aprovados; regressão Fase 01 `95/95`).
 
 ## Escopo não incluído na Fase 02
 Armas/viewmodel, disparo, dano, bots, mapa de produção, multiplayer e sistema final de HUD. Esses sistemas não devem ser antecipados nesta fase.

@@ -14,13 +14,20 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if InputRouter.is_action_just_pressed(&"pause"):
+	if event.is_action_pressed(&"pause"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+	elif (
+		not OS.has_feature("mobile")
+		and event is InputEventMouseButton
+		and (event as InputEventMouseButton).pressed
+		and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func update_camera(body: CharacterBody3D, delta: float) -> void:
+	if body == null or delta <= 0.0:
+		return
 	# Always drain accumulated pointer input so switching from gamepad cannot cause a stale camera jump.
 	var pointer_delta: Vector2 = InputRouter.consume_look_delta()
 	var invert_y: float = -1.0 if SettingsManager.invert_y_axis else 1.0
@@ -38,6 +45,10 @@ func update_camera(body: CharacterBody3D, delta: float) -> void:
 
 func set_pitch_degrees(value: float) -> void:
 	_set_pitch(value)
+
+
+func reset_look() -> void:
+	_set_pitch(0.0)
 
 
 func _set_pitch(value: float) -> void:

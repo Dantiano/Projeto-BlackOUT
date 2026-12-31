@@ -22,3 +22,12 @@ func _physics_process(delta: float) -> void:
 		camera_controller.call("update_camera", self, delta)
 	if movement_controller != null and movement_controller.has_method("update_movement"):
 		movement_controller.call("update_movement", self, delta)
+
+
+func reset_state(spawn_transform: Transform3D) -> void:
+	global_transform = spawn_transform
+	velocity = Vector3.ZERO
+	if movement_controller != null and movement_controller.has_method("reset_state"):
+		movement_controller.call("reset_state")
+	if camera_controller != null and camera_controller.has_method("reset_look"):
+		camera_controller.call("reset_look")

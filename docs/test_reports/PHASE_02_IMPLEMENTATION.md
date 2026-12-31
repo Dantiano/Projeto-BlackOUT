@@ -49,37 +49,36 @@ O arquivo tests/phase_02_runner.gd verifica carregamento da arena, hierarquia do
 
 ## 5. Estado de validação
 
-**Implementação publicada; homologação Godot ainda pendente.**
+**Núcleo nativo validado em modo headless (`Godot Engine v4.8.stable.official.6b1d9928d`); validação física/GPU/Android pendente.**
 
-Neste ambiente de edição não havia executável Godot disponível. Portanto, não foram executados nem simulados:
-- importação do projeto pela engine após os novos arquivos;
-- parse/compilação dos novos scripts GDScript;
-- execução da arena player_test.tscn;
-- execução de tests/phase_02_runner.gd;
-- teste visual de mouse, gamepad ou touch;
-- medição de FPS em PC ou Android.
+Consulte `docs/test_reports/PHASE_02_AUDIT.md` para a lista completa de correções realizadas e evidências. Resultados reais:
+- Importação `--headless --editor --quit --path .`: **OK** (`exit 0`).
+- Regressão `tests/phase_01_runner.gd`: **`PASSED=95 | FAILED=0 | NOT_RUN=3`**.
+- Suíte expandida `tests/phase_02_runner.gd`: **`PASSED=40 | FAILED=0 | NOT_RUN=3`**.
 
-A existência do teste automatizado não significa que ele já passou. O resultado permanece pendente até execução real no Godot 4.8-stable.
+Não foram executados neste container (sem simulação):
+- execução visual `F6` com GPU/Vulkan real e medição de FPS;
+- teste com gamepad físico conectado;
+- teste de APK e touchscreen em dispositivo Android físico.
 
 ## 6. Checklist de homologação
 
-- [ ] Importar o projeto no Godot 4.8-stable sem erros.
-- [ ] Executar a arena com F6 e confirmar câmera, piso e colisões.
-- [ ] Confirmar caminhada, corrida, salto e agachamento.
-- [ ] Confirmar que não é possível levantar dentro de obstáculos baixos.
-- [ ] Confirmar yaw/pitch, inversão Y e sensibilidade do mouse.
+- [x] Importar o projeto no Godot 4.8-stable sem erros (`--headless --editor --quit`).
+- [x] Executar `tests/phase_02_runner.gd` e registrar contagem real (`40/40` aprovados).
+- [x] Corrigir falhas encontradas e repetir regressão da Fase 01 (`95/95` aprovados).
+- [x] Confirmar caminhada, corrida, salto em piso plano, momento aéreo e agachamento físico em headless.
+- [x] Confirmar bloqueio de levantar sob obstáculo baixo (`LowCeiling`, `1.35 m`) e bloqueio de sprint agachado.
+- [x] Confirmar yaw/pitch, inversão Y, sensibilidade e drenagem de delta stale em eventos sintéticos.
+- [x] Confirmar multitoque simultâneo e limpeza de toques em perda de foco (eventos sintéticos).
+- [ ] Executar a arena com `F6` em estação local com GPU e confirmar câmera, piso, rampa e FPS real.
 - [ ] Confirmar os dois analógicos e botões do gamepad físico.
-- [ ] Confirmar joystick, look e botões touch em Android.
-- [ ] Executar tests/phase_02_runner.gd e registrar contagem real de PASS/FAIL.
-- [ ] Corrigir falhas e repetir os testes de regressão da Fase 01.
-- [ ] Medir desempenho em hardware-alvo.
+- [ ] Confirmar joystick, look e botões touch em dispositivo Android físico.
 
 ## 7. Limitações conhecidas / fora do escopo
 
 - Slide não foi implementado nesta etapa; permanece reservado para uma iteração própria de física e colisão.
 - Não há viewmodel, arma, disparo, dano, animações ou HUD final.
-- Os controles touch são uma camada funcional inicial, ainda sem layout adaptativo refinado para diferentes proporções de tela.
 - A sensibilidade touch utiliza a escala de mouse nesta versão.
 - Não há homologação Android ou gamepad físico registrada.
 
-**Parecer:** Fase 02 — IMPLEMENTAÇÃO INICIAL PUBLICADA / AGUARDANDO VALIDAÇÃO NATIVA. Não avançar para a Fase 03 até aprovação dos testes e correções.
+**Parecer:** Fase 02 — **APROVADA COM RESSALVAS** (núcleo nativo headless). Não avançar para a Fase 03 até sincronização no GitHub e validação visual/hardware pendente.
