@@ -1,0 +1,5 @@
+{
+  "name": "Project Blackout",
+  "description": "WebGL diagnostic boot scene and Phase 01 foundation for Project Blackout: Mobile/Desktop renderer baseline, core autoloads, device-agnostic InputRouter, persistent settings, and acceptance checklist.",
+  "requestFramePermissions": []
+}
