@@ -35,9 +35,18 @@ Autoloads, InputMap, configurações persistentes, cena de boot e testes automat
 - Arena de teste atualizada com `CombatDummy`, `CoverWall` (concreto), `MetalPlate` (metal) e `ReticleOverlay` provisório.
 - Testes: `tests/phase_04_runner.gd` (**40 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
 
-Para executar a arena do jogador, abra `scenes/player/player_test.tscn` no editor e use **F6**. A cena principal de boot permanece inalterada.
+### Blockout de cenário — LOG-01 (EM VALIDAÇÃO)
+- Cena independente: `scenes/maps/logistics_blockout.tscn`.
+- Planta e critérios de teste: `docs/art_direction/LOGISTICS_BLOCKOUT_PLAN.md`.
+- Direção de arte: `docs/art_direction/SCENARIO_ART_DIRECTION.md`.
+- O blockout instancia o Player e o CombatDummy existentes; não substitui a arena de testes nem a cena principal.
+- Para executar: abra `scenes/maps/logistics_blockout.tscn` no editor e use **F6**. A cena principal de boot permanece inalterada.
+- **Estado de validação:** arquivos publicados; execução no editor/GPU real ainda precisa ser realizada.
+
+Para executar a arena original do jogador, abra `scenes/player/player_test.tscn` no editor e use **F6**.
 
 Para executar os testes:
+
 ~~~bash
 godot --headless --editor --quit --path .
 godot --headless --path . --script res://tests/phase_01_runner.gd
@@ -55,6 +64,8 @@ Arquivos `src/**`, `index.html`, `package.json`, `vite.config.ts` e `tsconfig.js
 
 ## Documentação
 - Arquitetura: `docs/architecture/ARCHITECTURE.md`
+- Direção de arte de cenários: `docs/art_direction/SCENARIO_ART_DIRECTION.md`
+- Planta e blockout LOG-01: `docs/art_direction/LOGISTICS_BLOCKOUT_PLAN.md`
 - Auditoria Fase 01: `docs/test_reports/PHASE_01_AUDIT.md`
 - Testes runtime Fase 01: `docs/test_reports/PHASE_01_RUNTIME_TESTS.md`
 - Implementação Fase 02: `docs/test_reports/PHASE_02_IMPLEMENTATION.md`
