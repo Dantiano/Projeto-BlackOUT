@@ -8,64 +8,61 @@ export interface ChecklistItem {
 export const PHASE_01_CHECKLIST: ChecklistItem[] = [
   {
     id: 'renderer-baseline',
-    category: 'Renderer',
-    title: 'Mobile & Desktop renderer baseline',
-    detail: 'ACES Filmic tone mapping, SRGB output, pixel ratio cap, and configurable shadow tier.',
+    category: 'Nativo',
+    title: 'Baseline Mobile configurado em project.godot',
+    detail: 'Verificado estaticamente; pendente de execução real no Godot 4.8-stable.',
   },
   {
     id: 'core-autoloads',
-    category: 'Architecture',
-    title: 'Core autoload singletons initialized',
-    detail: 'EventBus, GameState, SettingsManager, and InputRouter decoupled from UI rendering.',
+    category: 'Nativo',
+    title: 'Autoloads centrais revisados e corrigidos',
+    detail: 'GameManager, SceneManager, SettingsManager e InputRouter auditados.',
   },
   {
     id: 'input-router',
-    category: 'Input',
-    title: 'Device-agnostic InputRouter verified',
-    detail: 'Normalized Move/Look vectors and action flags across Keyboard, Touch pads, and Gamepad API.',
+    category: 'Nativo',
+    title: 'Conflitos de InputMap corrigidos',
+    detail: 'Sprint/Slide, Aim/Pause e índices de gamepad corrigidos; falta teste em hardware.',
   },
   {
     id: 'persistent-settings',
-    category: 'Persistence',
-    title: 'Settings persist across reloads',
-    detail: 'Schema-versioned localStorage save/load, Mobile/Desktop preset switch, reset, and JSON export.',
+    category: 'Nativo',
+    title: 'SettingsManager com validação e recuperação',
+    detail: 'Allowlist de preset, proteção contra float inválido e reset_to_defaults().',
   },
   {
     id: 'diagnostic-scene',
-    category: 'Scene',
-    title: 'Diagnostic boot scene renders cleanly',
-    detail: 'Calibration rig, distance markers, horizon fog, procedural textures, and live WebGL metrics.',
+    category: 'Nativo',
+    title: 'Camera3D e diagnóstico em boot.tscn',
+    detail: 'Câmera adicionada e saída runtime expandida; falta execução F5 na engine.',
   },
   {
-    id: 'scope-boundary',
-    category: 'Scope',
-    title: 'Phase 01 boundary preserved',
-    detail: 'No weapons, combat loops, bots, or production maps added ahead of Phase 02.',
+    id: 'web-separation',
+    category: 'Arquitetura',
+    title: 'Protótipo Web separado do projeto nativo',
+    detail: 'Three.js preservado apenas como referência visual de HUD e cenário industrial.',
   },
 ];
 
-const CHECKLIST_KEY = 'project_blackout.checklist.v1';
+const CHECKLIST_KEY = 'project_blackout.checklist.v2';
 
 export function loadChecklistState(): Record<string, boolean> {
   try {
     const raw = window.localStorage.getItem(CHECKLIST_KEY);
     if (!raw) {
       return {
-        'renderer-baseline': true,
-        'core-autoloads': true,
+        'renderer-baseline': false,
+        'core-autoloads': false,
         'input-router': false,
         'persistent-settings': false,
-        'diagnostic-scene': true,
-        'scope-boundary': true,
+        'diagnostic-scene': false,
+        'web-separation': true,
       };
     }
     return JSON.parse(raw) as Record<string, boolean>;
   } catch {
     return {
-      'renderer-baseline': true,
-      'core-autoloads': true,
-      'diagnostic-scene': true,
-      'scope-boundary': true,
+      'web-separation': true,
     };
   }
 }

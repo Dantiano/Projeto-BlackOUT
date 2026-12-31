@@ -1,29 +1,66 @@
 # PROJECT BLACKOUT
 
-Godot 4.8-stable foundation for a 3D arcade FPS targeting PC and Android.
+Fundação técnica da **Fase 01** para um FPS 3D arcade multiplataforma (PC e Android).
 
-## Open
-1. Install Godot 4.8-stable (standard build).
-2. Extract this folder.
-3. Import `project.godot` in Godot Project Manager.
-4. Open and run the project (F5).
+> **Separação obrigatória de arquiteturas**
+> Este repositório contém **duas entregas distintas** com finalidades diferentes. Não misture as duas arquiteturas nem trate o protótipo Web como execução nativa da engine.
 
-## Current scope
-This package contains the Phase 01 foundation only:
-- project settings and Mobile renderer baseline
-- core autoloads
-- device-agnostic InputRouter
-- persistent settings manager
-- diagnostic boot scene
-- architecture and acceptance checklist
+## A. Projeto Nativo (Implementação Principal)
 
-It does NOT yet contain player movement, weapons, combat, bots, production maps or touch HUD.
+- **Engine:** Godot 4.8-stable (standard build)
+- **Linguagem:** GDScript tipado
+- **Renderizador de referência:** Mobile (`gl_compatibility` para fallback Web)
+- **Plataformas-alvo:** PC e Android
+- **Arquivos nativos:**
+  - `project.godot`
+  - `scenes/boot/boot.tscn`
+  - `scripts/boot/foundation_demo.gd`
+  - `scripts/core/game_manager.gd`
+  - `scripts/core/scene_manager.gd`
+  - `scripts/core/settings_manager.gd`
+  - `scripts/input/input_router.gd`
+  - `assets/`, `resources/`, `shaders/`, `tests/`, `exports/`
 
-## Important
-Windows and Android export presets are intentionally not generated yet because SDK/JDK paths and local export-template installation are machine-specific. Configure them in Project > Export after installing the official export templates and Android build prerequisites.
+### Como abrir no Godot 4.8-stable
+1. Instale o **Godot 4.8-stable** (standard build).
+2. Clone ou extraia este repositório.
+3. No Godot Project Manager, importe `project.godot`.
+4. Abra e execute a cena principal (`F5`) — `scenes/boot/boot.tscn`.
 
-## Validation status
-Package structure and UTF-8 text files inspected. Godot editor import/parser/runtime validation has not yet been performed.
+> Não abra nem ressalve `project.godot` em versões anteriores do Godot.
 
-## Version
-Godot 4.8-stable. Do not open and resave this project in an older Godot release.
+## B. Protótipo Visual Web (Referência de Interface e Cenário)
+
+- **Stack:** React + TypeScript + Vite + Three.js
+- **Finalidade exclusiva:** referência visual do cenário industrial de diagnóstico, hierarquia de HUD, painel de configurações e visualização interativa do conceito de `InputRouter`.
+- **Arquivos Web:** `index.html`, `package.json`, `tsconfig.json`, `vite.config.ts`, `metadata.json`, `src/**`.
+- **Aviso:** a demonstração Web **não executa** GDScript, **não valida** o renderizador Mobile do Godot e **não comprova** compatibilidade nativa ou Android.
+
+### Como executar o protótipo Web localmente
+```bash
+npm install
+npm run dev
+```
+
+## Escopo atual (Fase 01)
+
+Incluído na fundação nativa:
+- Configurações do projeto e baseline do renderizador Mobile (`project.godot`)
+- Autoloads centrais (`GameManager`, `SceneManager`, `SettingsManager`, `InputRouter`)
+- `InputRouter` agnóstico a dispositivo (teclado/mouse, gamepad e API virtual de touch)
+- `SettingsManager` com persistência em `user://blackout_settings.cfg` e validação de tipos/limites
+- Cena diagnóstica de boot (`scenes/boot/boot.tscn` + `Camera3D`)
+- Documentação arquitetural, checklist e relatório de auditoria
+
+Fora do escopo desta fase (reservado à Fase 02+):
+- Movimentação FPS, câmera de jogador, armas, combate, bots, mapas de produção e HUD touch final.
+
+## Documentação e Auditoria
+
+- Arquitetura: `docs/architecture/ARCHITECTURE.md`
+- Checklist de aceite: `docs/architecture/PHASE_01_CHECKLIST.md`
+- Relatório de auditoria da Fase 01: `docs/test_reports/PHASE_01_AUDIT.md`
+
+## Status de validação
+
+As correções estáticas de código e InputMap foram aplicadas, mas **a execução nativa no Godot 4.8-stable, a exportação Android e o teste em hardware físico ainda não foram executados** no ambiente de auditoria. Consulte `docs/test_reports/PHASE_01_AUDIT.md` para o parecer completo.

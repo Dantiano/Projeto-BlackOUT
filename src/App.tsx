@@ -38,7 +38,7 @@ export const App: React.FC = () => {
           Project Blackout
         </h1>
         <p className="mt-1.5 text-xs text-[#8f9bb0] tracking-wide">
-          Phase 01 Foundation · Diagnostic Boot Scene
+          Protótipo Visual Web (Referência Three.js) · Não substitui Godot 4.8 nativo
         </p>
       </header>
 

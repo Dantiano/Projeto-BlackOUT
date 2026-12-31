@@ -515,7 +515,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({ onSelectPreset }) => {
           {activeTab === 'autoloads' && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-6 space-y-2">
-                <div className="text-[11px] font-medium text-[#8f9bb0]">Core Runtime Singletons</div>
+                <div className="text-[11px] font-medium text-[#8f9bb0]">Referência Web × Autoloads Nativos (Godot 4.8)</div>
                 <div className="divide-y divide-white/10 border border-white/10 rounded-lg overflow-hidden">
                   {AUTOLOAD_SUBSYSTEMS.map((sub) => (
                     <div key={sub.name} className="px-3 py-2 bg-black/20 flex items-start justify-between gap-3">
@@ -524,7 +524,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({ onSelectPreset }) => {
                         <div className="text-[11px] text-[#8f9bb0] leading-snug">{sub.role}</div>
                       </div>
                       <span className="text-[10px] font-mono-tabular text-[#667287] whitespace-nowrap shrink-0">
-                        {sub.godotEquivalent.replace('res://autoload/', '')}
+                        {sub.godotEquivalent.replace('res://', '')}
                       </span>
                     </div>
                   ))}
@@ -564,7 +564,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({ onSelectPreset }) => {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="text-[#8f9bb0]">
-                  Migrated from <span className="text-[#e6ecf2] font-medium">Dantiano/Projeto-BlackOUT</span> (Godot 4.8-stable README foundation only).
+                  Referência visual Web de <span className="text-[#e6ecf2] font-medium">Dantiano/Projeto-BlackOUT</span>. Validação nativa exige Godot 4.8-stable.
                 </div>
                 <div className="font-mono-tabular text-[#e6ecf2]">
                   {completedCount} / {PHASE_01_CHECKLIST.length} complete

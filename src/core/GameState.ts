@@ -25,28 +25,34 @@ export interface BootDiagnostics {
 
 export const AUTOLOAD_SUBSYSTEMS: SubsystemEntry[] = [
   {
-    name: 'EventBus',
-    role: 'Typed publish/subscribe messaging between subsystems and HUD.',
+    name: 'EventBus (Web Demo)',
+    role: 'Barramento pub/sub apenas do protótipo Web; no Godot usa-se sinais nativos nos Autoloads.',
     status: 'active',
-    godotEquivalent: 'res://autoload/event_bus.gd',
+    godotEquivalent: 'Sinais GDScript nativos',
   },
   {
-    name: 'GameState',
-    role: 'Tracks boot phase, camera preset, and runtime diagnostics.',
+    name: 'GameState (Web Demo)',
+    role: 'Estado visual da cena Web; equivalente nativo é o GameManager.',
     status: 'active',
-    godotEquivalent: 'res://autoload/game_state.gd',
+    godotEquivalent: 'res://scripts/core/game_manager.gd',
   },
   {
-    name: 'SettingsManager',
-    role: 'Schema-validated localStorage settings with Mobile/Desktop presets.',
+    name: 'SettingsManager (Web Demo)',
+    role: 'Persistência localStorage do protótipo; nativo usa ConfigFile em user://.',
     status: 'active',
-    godotEquivalent: 'res://autoload/settings_manager.gd',
+    godotEquivalent: 'res://scripts/core/settings_manager.gd',
   },
   {
-    name: 'InputRouter',
-    role: 'Unifies Keyboard, Touch virtual pads, and Gamepad API into normalized actions.',
+    name: 'InputRouter (Web Demo)',
+    role: 'Visualizador Web de teclado/touch/gamepad; nativo usa InputMap em Godot.',
     status: 'active',
-    godotEquivalent: 'res://autoload/input_router.gd',
+    godotEquivalent: 'res://scripts/input/input_router.gd',
+  },
+  {
+    name: 'SceneManager (Nativo)',
+    role: 'Transições centralizadas com lock assíncrono (presente no projeto Godot 4.8).',
+    status: 'ready',
+    godotEquivalent: 'res://scripts/core/scene_manager.gd',
   },
 ];
 
