@@ -63,6 +63,11 @@ Os testes automatizados não substituem validação visual com GPU real, gamepad
 ## Protótipo Visual Web
 Arquivos `src/**`, `index.html`, `package.json`, `vite.config.ts` e `tsconfig.json` são exclusivamente do protótipo React/TypeScript/Three.js. Não misture essa arquitetura com a implementação Godot.
 
+## Governança de aprovação
+- Toda entrega que dependa do Godot segue a política obrigatória de aprovação: `docs/testing/PROJECT_APPROVAL_POLICY.md`.
+- Implementação, auditoria estática e testes automatizados não equivalem à aprovação final.
+- Uma fase dependente permanece bloqueada até a decisão explícita do responsável pelo projeto.
+
 ## Documentação
 - Arquitetura: `docs/architecture/ARCHITECTURE.md`
 - Direção de arte de cenários: `docs/art_direction/SCENARIO_ART_DIRECTION.md`
