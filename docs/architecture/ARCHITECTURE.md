@@ -1,4 +1,4 @@
-# PROJECT BLACKOUT — Arquitetura Base (Fases 01–02)
+# PROJECT BLACKOUT — Arquitetura Base (Fases 01–03)
 
 ## Baseline Tecnológico
 - **Engine:** Godot 4.8-stable
@@ -18,7 +18,7 @@
 2. InputRouter é a fachada agnóstica a dispositivo e a única interface de ações para teclado/mouse, gamepad e touch.
 3. Autoloads globais ficam restritos a GameManager, SceneManager, SettingsManager e InputRouter.
 4. Sistemas locais permanecem filhos das cenas correspondentes.
-5. Dados de armas, bots e balanceamento usarão Resource customizados.
+5. Dados de armas, bots e balanceamento usam Resource customizados.
 6. Nenhuma lógica de gameplay dentro de scripts de UI.
 7. Responsabilidade única; sem scripts monolíticos.
 8. Cada fase exige testes funcionais, integração, regressão e desempenho.
@@ -28,31 +28,40 @@
 |---|---|
 | GameManager | Estado global da aplicação e partida. |
 | SceneManager | Transições centralizadas e protegidas contra concorrência. |
-| SettingsManager | Persistência e validação das configurações do usuário. |
-| InputRouter | Ações, vetores, look delta, detecção do dispositivo e API virtual touch. |
+| SettingsManager | Persistência e validação das configurações do usuário (inclui `touch_sensitivity`). |
+| InputRouter | Ações, vetores, look delta, remapeamento radial suave do analógico direito, detecção de dispositivo e API virtual touch. |
 
 ## Fase 01 — Fundação
 - Projeto nativo Godot 4.8-stable.
 - Autoloads, InputMap, boot scene e SettingsManager.
-- Relatórios: docs/test_reports/PHASE_01_AUDIT.md e PHASE_01_RUNTIME_TESTS.md.
-- Resultado registrado: 95 testes aprovados; GPU real, gamepad físico e Android permanecem pendentes.
+- Relatórios: `docs/test_reports/PHASE_01_AUDIT.md` e `PHASE_01_RUNTIME_TESTS.md`.
+- Resultado registrado: `95/95` aprovados em headless; GPU real, gamepad físico e Android permanecem pendentes.
 
 ## Fase 02 — FPS Controller
 
-### Hierarquia do Player
+### Hierarquia do Player (atualizada na Fase 03)
 ~~~text
 Player (CharacterBody3D)
 ├── CollisionShape3D (CapsuleShape3D)
 ├── CameraPivot (Node3D, CameraController)
 │   └── Camera3D
-└── MovementController (Node)
+│       └── ViewmodelRoot (Node3D, ViewmodelController)
+│           ├── WeaponPivot (Node3D)
+│           │   ├── WeaponModel (Node3D)
+│           │   ├── MuzzleFlash (Node3D)
+│           │   └── WeaponAnimation (AnimationPlayer)
+│           ├── LeftHand (Node3D)
+│           ├── RightHand (Node3D)
+│           └── ViewmodelAnimation (AnimationPlayer)
+├── MovementController (Node)
+└── WeaponController (Node)
 ~~~
 
-### Responsabilidades
-- PlayerController: coordena o corpo físico, os componentes locais e `reset_state()` para reinício limpo da arena.
-- MovementController: aceleração/desaceleração no chão e no ar (`air_deceleration`), velocidade de caminhada/corrida, salto em piso plano/inclinado, gravidade e agachamento físico (`is_crouching` + sinal `crouch_state_changed`). Pré-aloca query física de teto livre e bloqueia sprint/salto enquanto fisicamente agachado sob obstáculos.
-- CameraController: yaw no corpo, pitch limitado no pivô, sensibilidade de mouse, look por touch, look rate por gamepad, inversão Y, drenagem de delta stale e `reset_look()`. Captura de mouse restrita ao desktop.
-- TouchControls: overlay responsivo (`1280×720` escalado entre `0.65` e `1.35`) com joystick esquerdo + knob visual, região de look à direita, botões de ação com redesenho ativo e limpeza automática em perda de foco/pausa (`clear_all_touches()`).
+### Responsabilidades (Fase 02 + refinamentos)
+- `PlayerController`: coordena corpo físico, componentes locais (`MovementController`, `CameraPivot`, `WeaponController`) e `reset_state()`.
+- `MovementController`: aceleração/desaceleração no chão e no ar (`air_deceleration`), caminhada, corrida, salto em piso plano/inclinado (`peak_dy = 1.12 m`), gravidade e agachamento físico (`is_crouching` + `crouch_state_changed`).
+- `CameraController`: yaw no corpo, pitch limitado no pivô, `mouse_sensitivity` e `touch_sensitivity` independentes, look rate por gamepad, inversão Y, drenagem de delta stale, `last_look_input` para sway e captura de mouse unificada com `GameManager.GameState`.
+- `TouchControls`: overlay responsivo (`1280×720` escalado `0.65..1.35`), isolamento do joystick esquerdo por `_move_touch_index`, botões `FIRE`, `AIM`, `JUMP`, `CROUCH`, `RUN`, `RELOAD`, `SWAP` e limpeza em perda de foco/pausa.
 
 ### Valores iniciais de movimentação
 | Parâmetro | Valor |
@@ -70,13 +79,16 @@ Player (CharacterBody3D)
 | FOV inicial | 80° |
 | Limite vertical da câmera | −85° a +85° |
 
-Os valores são parâmetros iniciais de protótipo, não balanceamento final. O slide permanece reservado para uma iteração posterior, pois exige validação própria de impulso, atrito, janela de cancelamento e colisão.
+Nota de deadzone: `project.godot` aplica `deadzone = 0.20` no InputMap (`move_*` > `MOVE_DEADZONE = 0.18`, logo efetivo `0.20` sem soma aditiva); `get_look_axis()` lê o eixo bruto com `LOOK_DEADZONE = 0.12` e remapeamento radial contínuo `[0..1]`.
 
-### Cena de teste
-- Cena do jogador: `scenes/player/player.tscn`.
-- Arena de validação: `scenes/player/player_test.tscn` (inclui piso plano, obstáculo `LowCeiling` com `1,35 m` livre e rampa `20°`).
-- A cena de boot da Fase 01 permanece como cena principal do projeto. Para testar o controlador, abra `player_test.tscn` e execute a cena (`F6`).
-- Testes automatizados: `godot --headless --path . --script res://tests/phase_02_runner.gd` (`40/40` aprovados; regressão Fase 01 `95/95`).
+## Fase 03 — Viewmodel e Sistema de Armamento
+- `WeaponData` (`scripts/weapons/weapon_data.gd`): Resource orientado a dados (identidade, `model_scene` substituível, cadência, munição, tempos de recarga/equip/unequip, recuo visual, offsets de viewmodel/ADS/mãos e nomes de animações).
+- `WeaponRuntimeState` (`scripts/weapons/weapon_runtime_state.gd`): estado mutável de munição por arma, isolado do Resource.
+- `WeaponController` (`scripts/weapons/weapon_controller.gd`): máquina de estados (`HOLSTERED`, `EQUIPPING`, `IDLE`, `FIRING`, `RELOADING`, `SWITCHING`, `UNEQUIPPING`), bloqueio de transições inválidas, sinais de estado/disparo/recarga/troca e integração exclusiva via `InputRouter`.
+- `ViewmodelController` (`scripts/viewmodel/viewmodel_controller.gd`): apresentação 1P acoplada à `Camera3D`, luvas táticas provisórias (`LeftHand`/`RightHand`), `WeaponAnimation`/`ViewmodelAnimation`, muzzle flash provisório, breathing idle, bobbing, weapon sway, ADS blend e recuperação suavizada de recuo.
+- Recursos iniciais (parâmetros configuráveis de protótipo): `resources/weapons/rifle_data.tres` (`FULL_AUTO`, `600 RPM`, `30/120`) e `resources/weapons/pistol_data.tres` (`SEMI_AUTO`, `360 RPM`, `12/48`).
+- Modelos provisórios substituíveis: `scenes/weapons/rifle_placeholder.tscn` e `scenes/weapons/pistol_placeholder.tscn`.
+- Relatório: `docs/test_reports/PHASE_03_IMPLEMENTATION.md` (`59/59` aprovados em headless; regressões Fase 01 `95/95` e Fase 02 `47/47`).
 
-## Escopo não incluído na Fase 02
-Armas/viewmodel, disparo, dano, bots, mapa de produção, multiplayer e sistema final de HUD. Esses sistemas não devem ser antecipados nesta fase.
+## Escopo não incluído até a Fase 03
+Dano, raycast/hit detection, hitmarkers, áudio final, `slide`, bots, mapa de produção, multiplayer, assets finais 3D (`.glb`) e HUD definitivo. Reservados para a Fase 04+.

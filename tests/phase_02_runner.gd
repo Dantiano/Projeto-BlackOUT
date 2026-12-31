@@ -133,12 +133,17 @@ func _run() -> void:
 	await physics_frame
 	input_router.set_virtual_action(&"jump", false)
 	var peak_y: float = player.global_position.y
-	for _i: int in range(10):
+	var mid_air_z_speed: float = 0.0
+	for i: int in range(38):
 		await physics_frame
 		peak_y = maxf(peak_y, player.global_position.y)
+		if i == 9:
+			mid_air_z_speed = absf(player.velocity.z)
+		if player.velocity.y < 0.0 and player.global_position.y < peak_y - 0.05:
+			break
 	var air_z_speed: float = absf(player.velocity.z)
-	_assert(peak_y > floor_y + 0.35, "Jump works even when velocity.y was 0.0 on flat floor (peak_dy=%.2f)" % (peak_y - floor_y))
-	_assert(air_z_speed > 3.5, "Airborne deceleration preserves horizontal momentum (air_z=%.2f)" % air_z_speed)
+	_assert(peak_y > floor_y + 0.85, "Jump reaches expected apex even when velocity.y was 0.0 (peak_dy=%.2f)" % (peak_y - floor_y))
+	_assert(mid_air_z_speed > 3.5 and air_z_speed > 2.5, "Airborne deceleration preserves horizontal momentum (mid=%.2f end=%.2f)" % [mid_air_z_speed, air_z_speed])
 
 	# 6. Physical crouch reduces capsule height
 	player.call("reset_state", spawn_transform)
@@ -250,10 +255,60 @@ func _run() -> void:
 	_assert(input_router.is_action_pressed(&"fire"), "Multi-touch button presses fire simultaneously")
 	_assert(input_router.consume_look_delta() == Vector2(18.0, 8.0), "Multi-touch look drag accumulates delta simultaneously")
 
+	# Test independent touch_sensitivity vs mouse_sensitivity
+	player.call("reset_state", spawn_transform)
+	var orig_touch_sens: float = settings_manager.touch_sensitivity
+	settings_manager.mouse_sensitivity = 0.1
+	settings_manager.touch_sensitivity = 0.4
+	input_router.submit_virtual_look(Vector2(25.0, 0.0))
+	camera_pivot.call("update_camera", player, 0.016)
+	var touch_yaw_deg: float = rad_to_deg(player.rotation.y)
+	_assert(is_equal_approx(touch_yaw_deg, -10.0), "Touch look uses independent touch_sensitivity (actual=%.2f)" % touch_yaw_deg)
+	settings_manager.touch_sensitivity = orig_touch_sens
+
+	# Second finger on left side must NOT steal or clear the active joystick
+	var t_move_extra := InputEventScreenTouch.new()
+	t_move_extra.index = 5
+	t_move_extra.pressed = true
+	t_move_extra.position = Vector2(220.0, 320.0)
+	touch._input(t_move_extra)
+	t_move_extra.pressed = false
+	touch._input(t_move_extra)
+	_assert(input_router.is_action_pressed(&"move_forward"), "Second left-side finger release does not clear active joystick")
+
+	# Touch reload & switch_weapon buttons
+	var reload_rect: Rect2 = touch.call("_button_rect", "reload")
+	var t_reload := InputEventScreenTouch.new()
+	t_reload.index = 6
+	t_reload.pressed = true
+	t_reload.position = reload_rect.get_center()
+	touch._input(t_reload)
+	var swap_rect: Rect2 = touch.call("_button_rect", "switch_weapon")
+	var t_swap := InputEventScreenTouch.new()
+	t_swap.index = 7
+	t_swap.pressed = true
+	t_swap.position = swap_rect.get_center()
+	touch._input(t_swap)
+	_assert(input_router.is_action_pressed(&"reload"), "Touch RELOAD button triggers reload action")
+	_assert(input_router.is_action_pressed(&"switch_weapon"), "Touch SWAP button triggers switch_weapon action")
+
 	# Simulate Android pause / focus loss -> clears all stuck touches & actions
 	touch.call("clear_all_touches")
 	_assert(not input_router.is_action_pressed(&"move_forward"), "clear_all_touches releases stuck move_forward")
 	_assert(not input_router.is_action_pressed(&"fire"), "clear_all_touches releases stuck fire")
+	_assert(not input_router.is_action_pressed(&"reload"), "clear_all_touches releases stuck reload")
+	_assert(not input_router.is_action_pressed(&"switch_weapon"), "clear_all_touches releases stuck switch_weapon")
+
+	# Global pause state sync via GameManager
+	var game_manager: Node = root.get_node_or_null(^"GameManager")
+	if game_manager != null:
+		game_manager.set_game_state(game_manager.GameState.IN_MATCH)
+		var pause_ev := InputEventAction.new()
+		pause_ev.action = &"pause"
+		pause_ev.pressed = true
+		camera_pivot._unhandled_input(pause_ev)
+		_assert(game_manager.current_state == game_manager.GameState.PAUSED, "Pause action transitions GameManager to PAUSED")
+		game_manager.set_game_state(game_manager.GameState.IN_MATCH)
 
 	# 10. Clean state reset (no residual velocity/crouch/pitch)
 	player.velocity = Vector3(4.0, 3.0, -5.0)

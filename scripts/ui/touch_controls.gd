@@ -1,5 +1,6 @@
 extends Control
 ## Lightweight responsive multi-touch overlay. All gameplay input is routed through InputRouter.
+## Prevents secondary left-side touches from hijacking or clearing the active joystick.
 
 @export var force_visible_on_desktop: bool = false
 @export var base_joystick_radius: float = 84.0
@@ -14,6 +15,7 @@ const MAX_UI_SCALE: float = 1.35
 var _touch_roles: Dictionary = {}
 var _button_actions: Dictionary = {}
 var _joystick_knob_offset: Vector2 = Vector2.ZERO
+var _move_touch_index: int = -1
 
 
 func _ready() -> void:
@@ -45,9 +47,10 @@ func _input(event: InputEvent) -> void:
 
 
 func clear_all_touches() -> void:
-	if _touch_roles.is_empty():
+	if _touch_roles.is_empty() and _move_touch_index == -1:
 		return
 	_touch_roles.clear()
+	_move_touch_index = -1
 	_joystick_knob_offset = Vector2.ZERO
 	InputRouter.release_all_virtual_actions()
 	queue_redraw()
@@ -60,6 +63,8 @@ func _build_button_actions() -> void:
 		"jump": &"jump",
 		"crouch": &"crouch",
 		"sprint": &"sprint",
+		"reload": &"reload",
+		"switch_weapon": &"switch_weapon",
 	}
 
 
@@ -94,6 +99,8 @@ func _button_rect(button_name: String) -> Rect2:
 		"jump": Vector2(w - 116.0 * s, h - 286.0 * s),
 		"crouch": Vector2(w - 214.0 * s, h - 262.0 * s),
 		"sprint": Vector2(w - 312.0 * s, h - 164.0 * s),
+		"reload": Vector2(w - 312.0 * s, h - 262.0 * s),
+		"switch_weapon": Vector2(w - 116.0 * s, h - 384.0 * s),
 	}
 	return Rect2(positions[button_name], Vector2(d, d))
 
@@ -106,6 +113,8 @@ func _button_at(position: Vector2) -> String:
 
 
 func _begin_touch(index: int, position: Vector2) -> void:
+	if _touch_roles.has(index):
+		return
 	var button_name: String = _button_at(position)
 	if not button_name.is_empty():
 		var action: StringName = _button_actions[button_name]
@@ -114,7 +123,8 @@ func _begin_touch(index: int, position: Vector2) -> void:
 		queue_redraw()
 		return
 
-	if position.x < size.x * 0.45:
+	if position.x < size.x * 0.45 and _move_touch_index == -1:
+		_move_touch_index = index
 		_touch_roles[index] = {"type": "move"}
 		_update_joystick(position)
 	else:
@@ -125,9 +135,10 @@ func _update_touch(index: int, position: Vector2, relative: Vector2) -> void:
 	if not _touch_roles.has(index):
 		return
 	var role: Dictionary = _touch_roles[index]
-	match role.get("type", ""):
+	match str(role.get("type", "")):
 		"move":
-			_update_joystick(position)
+			if index == _move_touch_index:
+				_update_joystick(position)
 		"look":
 			InputRouter.submit_virtual_look(relative)
 
@@ -140,7 +151,8 @@ func _end_touch(index: int) -> void:
 	if role_type == "button":
 		InputRouter.set_virtual_action(role["action"], false)
 		queue_redraw()
-	elif role_type == "move":
+	elif role_type == "move" and index == _move_touch_index:
+		_move_touch_index = -1
 		_clear_joystick()
 	_touch_roles.erase(index)
 
@@ -177,9 +189,17 @@ func _draw() -> void:
 	draw_circle(center + _joystick_knob_offset, radius * 0.34, Color(0.85, 0.9, 0.96, 0.55))
 
 	var d: float = _get_button_diameter()
-	var labels: Dictionary = {"fire": "FIRE", "aim": "AIM", "jump": "JUMP", "crouch": "CROUCH", "sprint": "RUN"}
+	var labels: Dictionary = {
+		"fire": "FIRE",
+		"aim": "AIM",
+		"jump": "JUMP",
+		"crouch": "CROUCH",
+		"sprint": "RUN",
+		"reload": "RELOAD",
+		"switch_weapon": "SWAP",
+	}
 	var font: Font = ThemeDB.fallback_font
-	var font_size: int = maxi(10, roundi(13.0 * s))
+	var font_size: int = maxi(9, roundi(12.0 * s))
 	for button_name: String in labels:
 		var rect: Rect2 = _button_rect(button_name)
 		var active: bool = _is_button_active(button_name)
@@ -191,10 +211,10 @@ func _draw() -> void:
 		draw_arc(rect.get_center(), d * 0.5, 0.0, TAU, 32, Color(0.82, 0.88, 0.96, 0.8), 2.0)
 		draw_string(
 			font,
-			rect.position + Vector2(4.0 * s, d * 0.56),
+			rect.position + Vector2(3.0 * s, d * 0.56),
 			labels[button_name],
 			HORIZONTAL_ALIGNMENT_CENTER,
-			d - 8.0 * s,
+			d - 6.0 * s,
 			font_size,
 			Color.WHITE,
 		)
@@ -206,5 +226,5 @@ func _is_button_active(button_name: String) -> bool:
 
 
 func _exit_tree() -> void:
-	if not _touch_roles.is_empty():
+	if not _touch_roles.is_empty() or _move_touch_index != -1:
 		clear_all_touches()

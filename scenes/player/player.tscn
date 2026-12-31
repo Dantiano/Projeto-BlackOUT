@@ -1,8 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/movement/movement_controller.gd" id="2_movement"]
 [ext_resource type="Script" path="res://scripts/camera/camera_controller.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_controller.gd" id="4_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/viewmodel/viewmodel.tscn" id="5_viewmodel"]
+[ext_resource type="Resource" path="res://resources/weapons/rifle_data.tres" id="6_rifle"]
+[ext_resource type="Resource" path="res://resources/weapons/pistol_data.tres" id="7_pistol"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="8_wdata"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.35
@@ -26,5 +31,11 @@ current = true
 fov = 80.0
 near = 0.05
 
+[node name="ViewmodelRoot" parent="CameraPivot/Camera3D" instance=ExtResource("5_viewmodel")]
+
 [node name="MovementController" type="Node" parent="."]
 script = ExtResource("2_movement")
+
+[node name="WeaponController" type="Node" parent="."]
+script = ExtResource("4_weapon")
+weapon_loadout = Array[ExtResource("8_wdata")]([ExtResource("6_rifle"), ExtResource("7_pistol")])

@@ -85,7 +85,12 @@ func get_look_axis() -> Vector2:
 	var joy_x: float = Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_X)
 	var joy_y: float = Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_Y)
 	var axis := Vector2(joy_x, joy_y)
-	return axis if axis.length() > LOOK_DEADZONE else Vector2.ZERO
+	var length: float = axis.length()
+	if length <= LOOK_DEADZONE:
+		return Vector2.ZERO
+	# Smoothly rescale radial magnitude from [LOOK_DEADZONE..1.0] to [0.0..1.0] to avoid snap-in.
+	var scaled_length: float = clampf((length - LOOK_DEADZONE) / (1.0 - LOOK_DEADZONE), 0.0, 1.0)
+	return axis.normalized() * scaled_length
 
 
 func set_virtual_action(action_name: StringName, pressed: bool, strength: float = 1.0) -> void:

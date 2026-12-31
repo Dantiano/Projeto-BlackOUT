@@ -15,13 +15,18 @@ FPS 3D arcade multiplataforma em desenvolvimento com **Godot 4.8-stable** e GDSc
 Autoloads, InputMap, configurações persistentes, cena de boot e testes automatizados. Resultado validado em Godot 4.8-stable headless: **95 aprovados / 0 falhas / 3 não executados**. GPU real, gamepad físico e exportação/execução Android continuam pendentes.
 
 ### Fase 02 — FPS Controller (APROVADA COM RESSALVAS)
-- `PlayerController`: coordenação do `CharacterBody3D` e `reset_state()`.
-- `MovementController`: aceleração, desaceleração no solo e no ar (`air_deceleration`), caminhada, corrida, salto (inclusive com `velocity.y == 0.0`), gravidade, agachamento com ajuste físico da cápsula, bloqueio de levantar/correr sob teto baixo (`is_crouching` e `crouch_state_changed`), `reset_state()` e ShapeCast/query pré-alocados.
-- `CameraController`: yaw/pitch, limites verticais (−85° a +85°), mouse, gamepad, touch, inversão do eixo Y, pausa via ação `pause`, guarda mobile para captura do mouse e `reset_look()`.
-- `TouchControls`: joystick virtual responsivo com thumb knob, look por arrasto, botões de ação ligados ao `InputRouter`, limpeza de toques presos ao pausar/perder foco (`clear_all_touches()`) e guarda de limpeza em desktop.
-- Cena do jogador: `scenes/player/player.tscn`.
-- Arena de teste: `scenes/player/player_test.tscn` (inclui `LowCeiling` de `1.35 m` e `Ramp` de `20°`).
-- Testes: `tests/phase_02_runner.gd` (**40 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
+- `PlayerController`: coordenação do `CharacterBody3D`, componentes locais e `reset_state()`.
+- `MovementController`: aceleração, desaceleração no solo e no ar (`air_deceleration`), caminhada, corrida, salto (ápice real medido: `1.12 m`), gravidade, agachamento com ajuste físico da cápsula, bloqueio de levantar/correr sob teto baixo e ShapeCast/query pré-alocados.
+- `CameraController`: yaw/pitch (−85° a +85°), `mouse_sensitivity` e `touch_sensitivity` independentes, gamepad com remapeamento radial, inversão Y, captura de mouse sincronizada com `GameManager.GameState` e `reset_look()`.
+- `TouchControls`: joystick virtual responsivo isolado por `_move_touch_index`, look por arrasto e botões `FIRE`, `AIM`, `JUMP`, `CROUCH`, `RUN`, `RELOAD`, `SWAP` ligados ao `InputRouter`.
+- Arena de teste: `scenes/player/player_test.tscn` (`LowCeiling` de `1.35 m` e `Ramp` de `20°`).
+- Testes: `tests/phase_02_runner.gd` (**47 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
+
+### Fase 03 — Viewmodel e Sistema de Armamento (IMPLEMENTADA COM RESSALVAS)
+- `WeaponData` & `WeaponRuntimeState`: arquitetura orientada a dados em `resources/weapons/` (`rifle_data.tres` automático e `pistol_data.tres` semiautomático) com munição independente por arma.
+- `WeaponController`: máquina de estados (`HOLSTERED`, `EQUIPPING`, `IDLE`, `FIRING`, `RELOADING`, `SWITCHING`, `UNEQUIPPING`), cadência, recarga, troca protegida e sinais. Sem dano/hit detection (Fase 04).
+- `ViewmodelController`: `ViewmodelRoot` filho de `Camera3D`, luvas táticas provisórias (`LeftHand`/`RightHand`), modelos provisórios substituíveis (`scenes/weapons/`), `AnimationPlayer` clips, muzzle flash, sway, bobbing, ADS e recuo visual suavizado.
+- Testes: `tests/phase_03_runner.gd` (**59 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
 
 Para executar a arena do jogador, abra `scenes/player/player_test.tscn` no editor e use **F6**. A cena principal de boot permanece inalterada.
 
@@ -30,6 +35,7 @@ Para executar os testes:
 godot --headless --editor --quit --path .
 godot --headless --path . --script res://tests/phase_01_runner.gd
 godot --headless --path . --script res://tests/phase_02_runner.gd
+godot --headless --path . --script res://tests/phase_03_runner.gd
 ~~~
 
 > **Nota sobre o protótipo Web:** o diretório `src/` contém `src/.gdignore` para impedir o scan pelo Godot. Caso `node_modules/` ou `dist/` existam localmente no mesmo workspace, mantenha arquivos `.gdignore` locais nesses diretórios antes de rodar `--editor` (já ignorados pelo `.gitignore`).
@@ -45,3 +51,4 @@ Arquivos `src/**`, `index.html`, `package.json`, `vite.config.ts` e `tsconfig.js
 - Testes runtime Fase 01: `docs/test_reports/PHASE_01_RUNTIME_TESTS.md`
 - Implementação Fase 02: `docs/test_reports/PHASE_02_IMPLEMENTATION.md`
 - Auditoria e Homologação Fase 02: `docs/test_reports/PHASE_02_AUDIT.md`
+- Implementação e Validação Fase 03: `docs/test_reports/PHASE_03_IMPLEMENTATION.md`

@@ -1,0 +1,57 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_slide"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+metallic = 0.72
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.11, 0.12, 0.14, 1)
+metallic = 0.15
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_slide"]
+size = Vector3(0.042, 0.044, 0.21)
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+size = Vector3(0.038, 0.028, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_grip"]
+size = Vector3(0.036, 0.115, 0.052)
+
+[sub_resource type="CylinderMesh" id="Mesh_barrel"]
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.08
+radial_segments = 10
+
+[node name="PistolPlaceholder" type="Node3D"]
+
+[node name="Slide" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.028, -0.04)
+cast_shadow = 0
+mesh = SubResource("Mesh_slide")
+material_override = SubResource("Mat_slide")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.002, -0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_frame")
+material_override = SubResource("Mat_frame")
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.065, 0.042)
+rotation_degrees = Vector3(14, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_grip")
+material_override = SubResource("Mat_frame")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.026, -0.155)
+rotation_degrees = Vector3(90, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_barrel")
+material_override = SubResource("Mat_slide")
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.026, -0.195)

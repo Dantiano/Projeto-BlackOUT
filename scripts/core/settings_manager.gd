@@ -7,6 +7,7 @@ const SETTINGS_PATH: String = "user://blackout_settings.cfg"
 
 const DEFAULT_MASTER_VOLUME: float = 1.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.12
+const DEFAULT_TOUCH_SENSITIVITY: float = 0.16
 const DEFAULT_GAMEPAD_SENSITIVITY: float = 2.0
 const DEFAULT_INVERT_Y_AXIS: bool = false
 const DEFAULT_QUALITY_PRESET: String = "medium"
@@ -14,6 +15,7 @@ const ALLOWED_QUALITY_PRESETS: PackedStringArray = ["low", "medium", "high"]
 
 var master_volume: float = DEFAULT_MASTER_VOLUME
 var mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
+var touch_sensitivity: float = DEFAULT_TOUCH_SENSITIVITY
 var gamepad_sensitivity: float = DEFAULT_GAMEPAD_SENSITIVITY
 var invert_y_axis: bool = DEFAULT_INVERT_Y_AXIS
 var quality_preset: String = DEFAULT_QUALITY_PRESET
@@ -36,6 +38,7 @@ func load_settings() -> Error:
 
 	master_volume = _read_finite_float(config, "audio", "master_volume", DEFAULT_MASTER_VOLUME, 0.0, 1.0)
 	mouse_sensitivity = _read_finite_float(config, "input", "mouse_sensitivity", DEFAULT_MOUSE_SENSITIVITY, 0.01, 2.0)
+	touch_sensitivity = _read_finite_float(config, "input", "touch_sensitivity", DEFAULT_TOUCH_SENSITIVITY, 0.01, 2.0)
 	gamepad_sensitivity = _read_finite_float(config, "input", "gamepad_sensitivity", DEFAULT_GAMEPAD_SENSITIVITY, 0.1, 10.0)
 	invert_y_axis = _read_bool(config, "input", "invert_y_axis", DEFAULT_INVERT_Y_AXIS)
 	quality_preset = _read_quality_preset(config, "graphics", "quality_preset", DEFAULT_QUALITY_PRESET)
@@ -47,6 +50,7 @@ func save_settings() -> bool:
 	var config := ConfigFile.new()
 	config.set_value("audio", "master_volume", clampf(master_volume, 0.0, 1.0))
 	config.set_value("input", "mouse_sensitivity", clampf(mouse_sensitivity, 0.01, 2.0))
+	config.set_value("input", "touch_sensitivity", clampf(touch_sensitivity, 0.01, 2.0))
 	config.set_value("input", "gamepad_sensitivity", clampf(gamepad_sensitivity, 0.1, 10.0))
 	config.set_value("input", "invert_y_axis", invert_y_axis)
 	config.set_value("graphics", "quality_preset", _sanitize_quality_preset(quality_preset))
@@ -72,6 +76,7 @@ func get_settings_summary() -> Dictionary:
 	return {
 		"master_volume": master_volume,
 		"mouse_sensitivity": mouse_sensitivity,
+		"touch_sensitivity": touch_sensitivity,
 		"gamepad_sensitivity": gamepad_sensitivity,
 		"invert_y_axis": invert_y_axis,
 		"quality_preset": quality_preset,
@@ -81,6 +86,7 @@ func get_settings_summary() -> Dictionary:
 func _apply_defaults() -> void:
 	master_volume = DEFAULT_MASTER_VOLUME
 	mouse_sensitivity = DEFAULT_MOUSE_SENSITIVITY
+	touch_sensitivity = DEFAULT_TOUCH_SENSITIVITY
 	gamepad_sensitivity = DEFAULT_GAMEPAD_SENSITIVITY
 	invert_y_axis = DEFAULT_INVERT_Y_AXIS
 	quality_preset = DEFAULT_QUALITY_PRESET

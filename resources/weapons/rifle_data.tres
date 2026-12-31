@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/rifle_placeholder.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"rifle_mk1"
+display_name = "MK-1 Assault Rifle (Placeholder)"
+weapon_type = 0
+fire_mode = 1
+model_scene = ExtResource("2_model")
+fire_rate_rpm = 600.0
+magazine_size = 30
+reserve_ammo = 120
+reload_time = 1.85
+equip_time = 0.32
+unequip_time = 0.22
+recoil_position = Vector3(0, 0.014, 0.06)
+recoil_rotation_deg = Vector3(3.0, 0.75, 1.3)
+recoil_recovery_speed = 13.5
+visual_spread_deg = 1.4
+camera_recoil_pitch_deg = 0.4
+viewmodel_position = Vector3(0.24, -0.22, -0.42)
+viewmodel_rotation_deg = Vector3(0, 0, 0)
+aim_position = Vector3(0, -0.145, -0.32)
+aim_rotation_deg = Vector3(0, 0, 0)
+muzzle_offset = Vector3(0, 0.018, -0.60)
+left_hand_offset = Vector3(-0.04, -0.04, -0.26)
+right_hand_offset = Vector3(0.03, -0.085, 0.05)
+bob_multiplier = 1.0
+sway_multiplier = 1.0
+equip_anim_name = &"equip"
+unequip_anim_name = &"unequip"
+fire_anim_name = &"fire"
+reload_anim_name = &"reload"
+idle_anim_name = &"idle"
