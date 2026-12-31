@@ -114,7 +114,7 @@ Executados **neste ambiente** (Linux, Node 22, Python 3):
 
 ## 8. Pendências para Aprovação da Fase 01
 
-1. **Concluído após a auditoria:** alterações e relatório sincronizados na branch `main`; HEAD remoto confirmado em `944aa16100754f7440703b85e5f7585beeccb7a9`.
+1. **Concluído após a auditoria:** correções da auditoria sincronizadas na branch `main` pelo commit `944aa16100754f7440703b85e5f7585beeccb7a9`; documentação reconciliada posteriormente. HEAD remoto atual: `6d42f27647f576ea063e40b0da988ac5b3824278`.
 2. Abrir o `project.godot` da raiz do repositório localmente no **Godot 4.8-stable** e verificar ausência de erros/avisos de parse.
 3. Executar `F5` (`scenes/boot/boot.tscn`) e registrar no relatório: versão exata, `RenderingServer.get_current_rendering_method()`, GPU, FPS real e screenshot do console/tela.
 4. Testar entradas reais (teclado, mouse, gamepad físico e chamadas `set_virtual_action()`) e persistência de `user://blackout_settings.cfg` após reiniciar.
@@ -128,6 +128,6 @@ Executados **neste ambiente** (Linux, Node 22, Python 3):
 
 Justificativa objetiva conforme os critérios de aprovação da Seção 10:
 - Os **defeitos de código e conflitos de InputMap** encontrados na auditoria estática foram corrigidos.
-- As alterações e a documentação estão **sincronizadas na branch `main`**, com HEAD remoto confirmado em `944aa16100754f7440703b85e5f7585beeccb7a9`.
+- As alterações e a documentação estão **sincronizadas na branch `main`**, com correções introduzidas em `944aa16100754f7440703b85e5f7585beeccb7a9` e HEAD remoto atual `6d42f27647f576ea063e40b0da988ac5b3824278`.
 - Entretanto, **importação real, execução da cena principal, validação dos Autoloads em runtime e testes nativos de entrada/persistência no Godot 4.8-stable não puderam ser executados** neste ambiente.
 - Seguindo a regra *"não confunda ausência de testes com aprovação"*, a Fase 01 **não deve ser encerrada** nem a Fase 02 iniciada antes da validação nativa no Godot 4.8-stable.
