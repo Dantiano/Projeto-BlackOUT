@@ -1,0 +1,26 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_system.gd" id="1_cs"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_fire_controller.gd" id="2_wfc"]
+[ext_resource type="Script" path="res://scripts/combat/hit_detection.gd" id="3_hd"]
+[ext_resource type="Script" path="res://scripts/effects/impact_manager.gd" id="4_im"]
+[ext_resource type="Script" path="res://scripts/effects/hit_feedback.gd" id="5_hf"]
+[ext_resource type="Script" path="res://scripts/combat/combat_events.gd" id="6_ce"]
+
+[node name="CombatSystem" type="Node"]
+script = ExtResource("1_cs")
+
+[node name="WeaponFireController" type="Node" parent="."]
+script = ExtResource("2_wfc")
+
+[node name="HitDetection" type="Node" parent="."]
+script = ExtResource("3_hd")
+
+[node name="ImpactManager" type="Node" parent="."]
+script = ExtResource("4_im")
+
+[node name="HitFeedback" type="Node" parent="."]
+script = ExtResource("5_hf")
+
+[node name="CombatEvents" type="Node" parent="."]
+script = ExtResource("6_ce")

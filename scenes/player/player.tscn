@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/movement/movement_controller.gd" id="2_movement"]
@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://resources/weapons/rifle_data.tres" id="6_rifle"]
 [ext_resource type="Resource" path="res://resources/weapons/pistol_data.tres" id="7_pistol"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="8_wdata"]
+[ext_resource type="Script" path="res://scripts/health/health_component.gd" id="9_health"]
+[ext_resource type="Script" path="res://scripts/damage/damage_receiver.gd" id="10_receiver"]
+[ext_resource type="PackedScene" path="res://scenes/combat/combat_system.tscn" id="11_combat"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.35
@@ -36,6 +39,15 @@ near = 0.05
 [node name="MovementController" type="Node" parent="."]
 script = ExtResource("2_movement")
 
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("9_health")
+
+[node name="DamageReceiver" type="Node" parent="."]
+script = ExtResource("10_receiver")
+entity_name = "Player"
+
 [node name="WeaponController" type="Node" parent="."]
 script = ExtResource("4_weapon")
 weapon_loadout = Array[ExtResource("8_wdata")]([ExtResource("6_rifle"), ExtResource("7_pistol")])
+
+[node name="CombatSystem" parent="." instance=ExtResource("11_combat")]

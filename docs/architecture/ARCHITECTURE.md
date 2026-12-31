@@ -1,4 +1,4 @@
-# PROJECT BLACKOUT — Arquitetura Base (Fases 01–03)
+# PROJECT BLACKOUT — Arquitetura Base (Fases 01–04)
 
 ## Baseline Tecnológico
 - **Engine:** Godot 4.8-stable
@@ -39,7 +39,7 @@
 
 ## Fase 02 — FPS Controller
 
-### Hierarquia do Player (atualizada na Fase 03)
+### Hierarquia do Player (atualizada na Fase 04)
 ~~~text
 Player (CharacterBody3D)
 ├── CollisionShape3D (CapsuleShape3D)
@@ -54,11 +54,19 @@ Player (CharacterBody3D)
 │           ├── RightHand (Node3D)
 │           └── ViewmodelAnimation (AnimationPlayer)
 ├── MovementController (Node)
-└── WeaponController (Node)
+├── HealthComponent (Node)
+├── DamageReceiver (Node)
+├── WeaponController (Node)
+└── CombatSystem (Node)
+    ├── WeaponFireController (Node)
+    ├── HitDetection (Node)
+    ├── ImpactManager (Node)
+    ├── HitFeedback (Node)
+    └── CombatEvents (Node)
 ~~~
 
 ### Responsabilidades (Fase 02 + refinamentos)
-- `PlayerController`: coordena corpo físico, componentes locais (`MovementController`, `CameraPivot`, `WeaponController`) e `reset_state()`.
+- `PlayerController`: coordena corpo físico, componentes locais (`MovementController`, `CameraPivot`, `WeaponController`, `HealthComponent`, `CombatSystem`) e `reset_state()`. Bloqueia movimento quando morto.
 - `MovementController`: aceleração/desaceleração no chão e no ar (`air_deceleration`), caminhada, corrida, salto em piso plano/inclinado (`peak_dy = 1.12 m`), gravidade e agachamento físico (`is_crouching` + `crouch_state_changed`).
 - `CameraController`: yaw no corpo, pitch limitado no pivô, `mouse_sensitivity` e `touch_sensitivity` independentes, look rate por gamepad, inversão Y, drenagem de delta stale, `last_look_input` para sway e captura de mouse unificada com `GameManager.GameState`.
 - `TouchControls`: overlay responsivo (`1280×720` escalado `0.65..1.35`), isolamento do joystick esquerdo por `_move_touch_index`, botões `FIRE`, `AIM`, `JUMP`, `CROUCH`, `RUN`, `RELOAD`, `SWAP` e limpeza em perda de foco/pausa.
@@ -82,13 +90,18 @@ Player (CharacterBody3D)
 Nota de deadzone: `project.godot` aplica `deadzone = 0.20` no InputMap (`move_*` > `MOVE_DEADZONE = 0.18`, logo efetivo `0.20` sem soma aditiva); `get_look_axis()` lê o eixo bruto com `LOOK_DEADZONE = 0.12` e remapeamento radial contínuo `[0..1]`.
 
 ## Fase 03 — Viewmodel e Sistema de Armamento
-- `WeaponData` (`scripts/weapons/weapon_data.gd`): Resource orientado a dados (identidade, `model_scene` substituível, cadência, munição, tempos de recarga/equip/unequip, recuo visual, offsets de viewmodel/ADS/mãos e nomes de animações).
+- `WeaponData` (`scripts/weapons/weapon_data.gd`): Resource orientado a dados (identidade, `model_scene` substituível, `damage_profile`, cadência, munição, tempos de recarga/equip/unequip, recuo visual, offsets de viewmodel/ADS/mãos e nomes de animações).
 - `WeaponRuntimeState` (`scripts/weapons/weapon_runtime_state.gd`): estado mutável de munição por arma, isolado do Resource.
-- `WeaponController` (`scripts/weapons/weapon_controller.gd`): máquina de estados (`HOLSTERED`, `EQUIPPING`, `IDLE`, `FIRING`, `RELOADING`, `SWITCHING`, `UNEQUIPPING`), bloqueio de transições inválidas, sinais de estado/disparo/recarga/troca e integração exclusiva via `InputRouter`.
+- `WeaponController` (`scripts/weapons/weapon_controller.gd`): máquina de estados (`HOLSTERED`, `EQUIPPING`, `IDLE`, `FIRING`, `RELOADING`, `SWITCHING`, `UNEQUIPPING`), bloqueio de transições inválidas e morte do dono, sinais e integração via `InputRouter`.
 - `ViewmodelController` (`scripts/viewmodel/viewmodel_controller.gd`): apresentação 1P acoplada à `Camera3D`, luvas táticas provisórias (`LeftHand`/`RightHand`), `WeaponAnimation`/`ViewmodelAnimation`, muzzle flash provisório, breathing idle, bobbing, weapon sway, ADS blend e recuperação suavizada de recuo.
-- Recursos iniciais (parâmetros configuráveis de protótipo): `resources/weapons/rifle_data.tres` (`FULL_AUTO`, `600 RPM`, `30/120`) e `resources/weapons/pistol_data.tres` (`SEMI_AUTO`, `360 RPM`, `12/48`).
-- Modelos provisórios substituíveis: `scenes/weapons/rifle_placeholder.tscn` e `scenes/weapons/pistol_placeholder.tscn`.
-- Relatório: `docs/test_reports/PHASE_03_IMPLEMENTATION.md` (`59/59` aprovados em headless; regressões Fase 01 `95/95` e Fase 02 `47/47`).
+- Relatório: `docs/test_reports/PHASE_03_IMPLEMENTATION.md` (`59/59` aprovados em headless).
 
-## Escopo não incluído até a Fase 03
-Dano, raycast/hit detection, hitmarkers, áudio final, `slide`, bots, mapa de produção, multiplayer, assets finais 3D (`.glb`) e HUD definitivo. Reservados para a Fase 04+.
+## Fase 04 — Combate, Hit Detection e Damage System
+- **Camadas de colisão:** `1` = mundo/obstáculos, `2` = corpo do Player, `3` (bit `4`) = corpo de bots, `4` (bit `8`) = `HitboxArea` anatômicas (`head`, `torso`, `arms`, `legs`). Hitscan usa máscara `1 | 8 = 9`.
+- **Pipeline unificado (compatível com bots da Fase 05):** `WeaponFireController` → `HitDetection` (`PhysicsRayQueryParameters3D` pré-alocado) → `DamageCalculator` (`DamageProfile` `.tres`) → `DamageReceiver` → `HealthComponent` → `ImpactManager` (pool fixo `<= 16`) / `HitFeedback` (hitmarker + WAV procedural placeholder) / `CombatEvents`.
+- **Recursos de dano:** `resources/damage/rifle_damage_profile.tres` (`28/14`, `18→55 m`) e `resources/damage/pistol_damage_profile.tres` (`22/10`, `10→32 m`), ambos com multiplicadores `head=2.0`, `torso=1.0`, `arms=0.75`, `legs=0.75`.
+- **Bot alvo de teste:** `scenes/combat/combat_dummy.tscn` com 6 `HitboxArea` e colapso visual provisório na morte.
+- Relatório: `docs/test_reports/PHASE_04_IMPLEMENTATION.md` (`40/40` aprovados em headless; regressões `95/95`, `47/47`, `59/59`).
+
+## Escopo não incluído até a Fase 04
+IA de bots (Fase 05), modo TDM/SpawnManager definitivo, `slide`, assets finais 3D (`.glb`) / áudio final, multiplayer online e HUD definitivo.

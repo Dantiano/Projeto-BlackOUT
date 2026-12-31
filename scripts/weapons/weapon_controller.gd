@@ -25,6 +25,7 @@ signal weapon_switch_started(from_weapon: WeaponData, to_weapon: WeaponData)
 @export var viewmodel_path: NodePath = ^"../CameraPivot/Camera3D/ViewmodelRoot"
 @export var movement_controller_path: NodePath = ^"../MovementController"
 @export var camera_controller_path: NodePath = ^"../CameraPivot"
+@export var health_component_path: NodePath = ^"../HealthComponent"
 
 var current_state: WeaponState = WeaponState.HOLSTERED
 var previous_state: WeaponState = WeaponState.HOLSTERED
@@ -38,6 +39,7 @@ var _semi_trigger_held: bool = false
 var _viewmodel: ViewmodelController
 var _movement_controller: Node
 var _camera_controller: Node3D
+var _health_component: HealthComponent
 var _owner_body: CharacterBody3D
 
 
@@ -46,6 +48,7 @@ func _ready() -> void:
 	_viewmodel = get_node_or_null(viewmodel_path) as ViewmodelController
 	_movement_controller = get_node_or_null(movement_controller_path)
 	_camera_controller = get_node_or_null(camera_controller_path) as Node3D
+	_health_component = get_node_or_null(health_component_path) as HealthComponent
 
 	_rebuild_runtime_states()
 	if not _states.is_empty():
@@ -106,6 +109,8 @@ func get_state_name(state: WeaponState = current_state) -> String:
 
 
 func equip_slot(slot_index: int, instant: bool = false) -> bool:
+	if not instant and not _is_owner_alive():
+		return false
 	if slot_index < 0 or slot_index >= _states.size():
 		return false
 	if current_state == WeaponState.EQUIPPING or current_state == WeaponState.SWITCHING or current_state == WeaponState.UNEQUIPPING:
@@ -164,6 +169,8 @@ func holster_weapon() -> bool:
 
 
 func try_fire(just_pressed: bool = true) -> bool:
+	if not _is_owner_alive():
+		return false
 	var rt: WeaponRuntimeState = get_current_runtime_state()
 	if rt == null or rt.data == null:
 		return false
@@ -188,6 +195,8 @@ func try_fire(just_pressed: bool = true) -> bool:
 
 
 func try_reload() -> bool:
+	if not _is_owner_alive():
+		return false
 	var rt: WeaponRuntimeState = get_current_runtime_state()
 	if rt == null or rt.data == null:
 		return false
@@ -288,6 +297,9 @@ func _complete_transition() -> void:
 
 
 func _poll_inputs() -> void:
+	if not _is_owner_alive():
+		_semi_trigger_held = false
+		return
 	if InputRouter.is_action_just_pressed(&"switch_weapon"):
 		switch_weapon()
 		return
@@ -303,6 +315,14 @@ func _poll_inputs() -> void:
 		try_fire(just_pressed)
 	else:
 		_semi_trigger_held = false
+
+
+func _is_owner_alive() -> bool:
+	if _health_component == null:
+		_health_component = get_node_or_null(health_component_path) as HealthComponent
+	if _health_component == null:
+		return true
+	return _health_component.is_alive()
 
 
 func _update_viewmodel(delta: float) -> void:

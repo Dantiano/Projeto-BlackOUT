@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/pistol_placeholder.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://resources/damage/pistol_damage_profile.tres" id="3_damage"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,6 +11,7 @@ display_name = "P-9 Tactical Pistol (Placeholder)"
 weapon_type = 1
 fire_mode = 0
 model_scene = ExtResource("2_model")
+damage_profile = ExtResource("3_damage")
 fire_rate_rpm = 360.0
 magazine_size = 12
 reserve_ammo = 48

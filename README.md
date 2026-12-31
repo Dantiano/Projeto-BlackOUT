@@ -23,10 +23,17 @@ Autoloads, InputMap, configurações persistentes, cena de boot e testes automat
 - Testes: `tests/phase_02_runner.gd` (**47 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
 
 ### Fase 03 — Viewmodel e Sistema de Armamento (IMPLEMENTADA COM RESSALVAS)
-- `WeaponData` & `WeaponRuntimeState`: arquitetura orientada a dados em `resources/weapons/` (`rifle_data.tres` automático e `pistol_data.tres` semiautomático) com munição independente por arma.
-- `WeaponController`: máquina de estados (`HOLSTERED`, `EQUIPPING`, `IDLE`, `FIRING`, `RELOADING`, `SWITCHING`, `UNEQUIPPING`), cadência, recarga, troca protegida e sinais. Sem dano/hit detection (Fase 04).
+- `WeaponData` & `WeaponRuntimeState`: arquitetura orientada a dados em `resources/weapons/` (`rifle_data.tres` automático e `pistol_data.tres` semiautomático) com munição independente por arma e vínculo com `DamageProfile`.
+- `WeaponController`: máquina de estados (`HOLSTERED`, `EQUIPPING`, `IDLE`, `FIRING`, `RELOADING`, `SWITCHING`, `UNEQUIPPING`), cadência, recarga, troca protegida, bloqueio em morte e sinais.
 - `ViewmodelController`: `ViewmodelRoot` filho de `Camera3D`, luvas táticas provisórias (`LeftHand`/`RightHand`), modelos provisórios substituíveis (`scenes/weapons/`), `AnimationPlayer` clips, muzzle flash, sway, bobbing, ADS e recuo visual suavizado.
 - Testes: `tests/phase_03_runner.gd` (**59 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
+
+### Fase 04 — Combate, Hit Detection e Damage System (IMPLEMENTADA COM RESSALVAS)
+- `CombatSystem`: `WeaponFireController`, `HitDetection` (raycast pré-alocado, máscara mundo + hitboxes anatômicas), `DamageCalculator`, `ImpactManager` (pool fixo `<= 16`), `HitFeedback` (hitmarker + WAV procedural placeholder) e `CombatEvents`.
+- `HealthComponent`, `DamageReceiver` e `HitboxArea` (`head 2.0x`, `torso 1.0x`, `arms 0.75x`, `legs 0.75x`) reutilizáveis por jogadores e bots futuros.
+- Recursos de dano configuráveis em `resources/damage/` (`rifle_damage_profile.tres` e `pistol_damage_profile.tres`).
+- Arena de teste atualizada com `CombatDummy`, `CoverWall` (concreto), `MetalPlate` (metal) e `ReticleOverlay` provisório.
+- Testes: `tests/phase_04_runner.gd` (**40 aprovados / 0 falhas / 3 não executados** em Godot 4.8-stable headless).
 
 Para executar a arena do jogador, abra `scenes/player/player_test.tscn` no editor e use **F6**. A cena principal de boot permanece inalterada.
 
@@ -36,6 +43,7 @@ godot --headless --editor --quit --path .
 godot --headless --path . --script res://tests/phase_01_runner.gd
 godot --headless --path . --script res://tests/phase_02_runner.gd
 godot --headless --path . --script res://tests/phase_03_runner.gd
+godot --headless --path . --script res://tests/phase_04_runner.gd
 ~~~
 
 > **Nota sobre o protótipo Web:** o diretório `src/` contém `src/.gdignore` para impedir o scan pelo Godot. Caso `node_modules/` ou `dist/` existam localmente no mesmo workspace, mantenha arquivos `.gdignore` locais nesses diretórios antes de rodar `--editor` (já ignorados pelo `.gitignore`).
@@ -52,3 +60,4 @@ Arquivos `src/**`, `index.html`, `package.json`, `vite.config.ts` e `tsconfig.js
 - Implementação Fase 02: `docs/test_reports/PHASE_02_IMPLEMENTATION.md`
 - Auditoria e Homologação Fase 02: `docs/test_reports/PHASE_02_AUDIT.md`
 - Implementação e Validação Fase 03: `docs/test_reports/PHASE_03_IMPLEMENTATION.md`
+- Implementação e Validação Fase 04: `docs/test_reports/PHASE_04_IMPLEMENTATION.md`

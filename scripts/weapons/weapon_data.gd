@@ -21,6 +21,7 @@ enum FireMode {
 @export var model_scene: PackedScene
 
 @export_group("Ballistics & Ammo (Prototype Defaults)")
+@export var damage_profile: DamageProfile
 @export var fire_rate_rpm: float = 600.0
 @export var magazine_size: int = 30
 @export var reserve_ammo: int = 120
