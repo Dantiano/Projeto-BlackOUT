@@ -1,0 +1,275 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="2_touch"]
+[ext_resource type="PackedScene" path="res://scenes/combat/combat_dummy.tscn" id="3_dummy"]
+[ext_resource type="Script" path="res://scripts/ui/reticle_overlay.gd" id="4_reticle"]
+
+[sub_resource type="Environment" id="Environment_blockout"]
+background_mode = 1
+background_color = Color(0.10, 0.12, 0.14, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.62, 0.67, 0.72, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+tonemap_exposure = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MAT_Ground"]
+albedo_color = Color(0.28, 0.30, 0.30, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="MAT_Walls"]
+albedo_color = Color(0.48, 0.49, 0.46, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="MAT_Cover"]
+albedo_color = Color(0.28, 0.34, 0.31, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MAT_Accent"]
+albedo_color = Color(0.62, 0.34, 0.16, 1)
+roughness = 0.78
+
+[sub_resource type="BoxShape3D" id="SH_Floor"]
+size = Vector3(72, 0.5, 56)
+
+[sub_resource type="BoxMesh" id="M_Floor"]
+size = Vector3(72, 0.5, 56)
+
+[sub_resource type="BoxShape3D" id="SH_Wall_Long"]
+size = Vector3(30, 6, 0.6)
+
+[sub_resource type="BoxShape3D" id="SH_Wall_Side"]
+size = Vector3(0.6, 6, 20)
+
+[sub_resource type="BoxShape3D" id="SH_Cover"]
+size = Vector3(3, 1.5, 1.2)
+
+[sub_resource type="BoxMesh" id="M_Wall_Long"]
+size = Vector3(30, 6, 0.6)
+
+[sub_resource type="BoxMesh" id="M_Wall_Side"]
+size = Vector3(0.6, 6, 20)
+
+[node name="LogisticsBlockout" type="Node3D"]
+metadata/map_id = "LOG-01"
+metadata/map_status = "BLOCKOUT"
+metadata/map_dimensions_m = Vector3(72, 0, 56)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_blockout")
+
+[node name="Sun_Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="." groups=["surface_concrete"]]
+position = Vector3(0, -0.25, 0)
+collision_layer = 1
+metadata/surface_type = "concrete"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("SH_Floor")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("M_Floor")
+material_override = SubResource("MAT_Ground")
+
+; Perimeter — 72 x 56 m playable envelope
+[node name="Boundary_North" type="StaticBody3D" parent="."]
+position = Vector3(0, 3, -28)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary_North"]
+shape = SubResource("SH_Wall_Long")
+[node name="Mesh" type="MeshInstance3D" parent="Boundary_North"]
+mesh = SubResource("M_Wall_Long")
+material_override = SubResource("MAT_Walls")
+
+[node name="Boundary_South" type="StaticBody3D" parent="."]
+position = Vector3(0, 3, 28)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary_South"]
+shape = SubResource("SH_Wall_Long")
+[node name="Mesh" type="MeshInstance3D" parent="Boundary_South"]
+mesh = SubResource("M_Wall_Long")
+material_override = SubResource("MAT_Walls")
+
+[node name="Boundary_West" type="StaticBody3D" parent="."]
+position = Vector3(-36, 3, 0)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary_West"]
+shape = SubResource("SH_Wall_Side")
+[node name="Mesh" type="MeshInstance3D" parent="Boundary_West"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+
+[node name="Boundary_East" type="StaticBody3D" parent="."]
+position = Vector3(36, 3, 0)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary_East"]
+shape = SubResource("SH_Wall_Side")
+[node name="Mesh" type="MeshInstance3D" parent="Boundary_East"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+
+; Main warehouse: 30 x 20 m, roof omitted intentionally for blockout readability
+[node name="Warehouse_Back" type="StaticBody3D" parent="."]
+position = Vector3(-10, 3, -12)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_Back"]
+shape = SubResource("SH_Wall_Long")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_Back"]
+mesh = SubResource("M_Wall_Long")
+material_override = SubResource("MAT_Walls")
+
+[node name="Warehouse_West" type="StaticBody3D" parent="."]
+position = Vector3(-25, 3, -2)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_West"]
+shape = SubResource("SH_Wall_Side")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_West"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+
+[node name="Warehouse_East" type="StaticBody3D" parent="."]
+position = Vector3(5, 3, -2)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_East"]
+shape = SubResource("SH_Wall_Side")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_East"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+
+; South facade split leaves a 10 m loading opening
+[node name="Warehouse_Front_Left" type="StaticBody3D" parent="."]
+position = Vector3(-20, 3, 8)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_Front_Left"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_Front_Left"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.33, 1, 1)
+
+[node name="Warehouse_Front_Right" type="StaticBody3D" parent="."]
+position = Vector3(0, 3, 8)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_Front_Right"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_Front_Right"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.33, 1, 1)
+
+; Warehouse internal structural piers
+[node name="Warehouse_Pier_A" type="StaticBody3D" parent="."]
+position = Vector3(-17, 2, -2)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_Pier_A"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_Pier_A"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.35, 0.67, 0.35)
+
+[node name="Warehouse_Pier_B" type="StaticBody3D" parent="."]
+position = Vector3(-3, 2, -2)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Warehouse_Pier_B"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Warehouse_Pier_B"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.35, 0.67, 0.35)
+
+; Office block — simplified footprint 20 x 16 m, eastern side
+[node name="Office_North" type="StaticBody3D" parent="."]
+position = Vector3(17, 2, -18)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Office_North"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Office_North"]
+mesh = SubResource("M_Wall_Long")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.67, 0.67, 0.35)
+
+[node name="Office_West" type="StaticBody3D" parent="."]
+position = Vector3(7, 2, -10)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Office_West"]
+shape = SubResource("SH_Wall_Side")
+[node name="Mesh" type="MeshInstance3D" parent="Office_West"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.67, 0.67, 0.35)
+
+[node name="Office_East" type="StaticBody3D" parent="."]
+position = Vector3(27, 2, -10)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Office_East"]
+shape = SubResource("SH_Wall_Side")
+[node name="Mesh" type="MeshInstance3D" parent="Office_East"]
+mesh = SubResource("M_Wall_Side")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.67, 0.67, 0.35)
+
+[node name="Office_South" type="StaticBody3D" parent="."]
+position = Vector3(17, 2, -2)
+collision_layer = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Office_South"]
+shape = SubResource("SH_Wall_Long")
+[node name="Mesh" type="MeshInstance3D" parent="Office_South"]
+mesh = SubResource("M_Wall_Long")
+material_override = SubResource("MAT_Walls")
+scale = Vector3(0.67, 0.67, 0.35)
+
+; Modular cover blocks across the yard
+[node name="Cover_Block_A" type="StaticBody3D" parent="." groups=["surface_concrete"]]
+position = Vector3(-2, 0.75, 16)
+collision_layer = 1
+metadata/surface_type = "concrete"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cover_Block_A"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Cover_Block_A"]
+mesh = BoxMesh.new()
+material_override = SubResource("MAT_Cover")
+
+[node name="Cover_Block_B" type="StaticBody3D" parent="." groups=["surface_concrete"]]
+position = Vector3(11, 0.75, 11)
+collision_layer = 1
+metadata/surface_type = "concrete"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cover_Block_B"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Cover_Block_B"]
+mesh = BoxMesh.new()
+material_override = SubResource("MAT_Cover")
+
+[node name="Cover_Block_C" type="StaticBody3D" parent="." groups=["surface_concrete"]]
+position = Vector3(21, 0.75, 14)
+collision_layer = 1
+metadata/surface_type = "concrete"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cover_Block_C"]
+shape = SubResource("SH_Cover")
+[node name="Mesh" type="MeshInstance3D" parent="Cover_Block_C"]
+mesh = BoxMesh.new()
+material_override = SubResource("MAT_Accent")
+
+; Player and combat target
+[node name="CombatDummy" parent="." instance=ExtResource("3_dummy")]
+position = Vector3(-10, 0.02, -2)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.02, 23)
+
+[node name="ReticleOverlay" type="Control" parent="."]
+script = ExtResource("4_reticle")
+
+[node name="TouchControls" type="Control" parent="."]
+script = ExtResource("2_touch")
+
+[node name="Spawn_Player" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 23)
+
+[node name="Spawn_Target" type="Marker3D" parent="."]
+position = Vector3(-10, 0.1, -2)
