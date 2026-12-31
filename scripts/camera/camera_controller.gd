@@ -1,0 +1,46 @@
+extends Node3D
+## First-person look: mouse/touch use pixel deltas; gamepad uses a time-scaled right stick.
+
+@export var minimum_pitch_degrees: float = -85.0
+@export var maximum_pitch_degrees: float = 85.0
+@export var gamepad_look_rate: float = 120.0
+
+var pitch_degrees: float = 0.0
+
+
+func _ready() -> void:
+	if not OS.has_feature("mobile"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if InputRouter.is_action_just_pressed(&"pause"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func update_camera(body: CharacterBody3D, delta: float) -> void:
+	var invert_y: float = -1.0 if SettingsManager.invert_y_axis else 1.0
+	if InputRouter.active_device == "gamepad":
+		var stick: Vector2 = InputRouter.get_look_axis()
+		var yaw_degrees: float = stick.x * gamepad_look_rate * SettingsManager.gamepad_sensitivity * delta
+		var pitch_delta: float = stick.y * gamepad_look_rate * SettingsManager.gamepad_sensitivity * delta * invert_y
+		body.rotate_y(deg_to_rad(-yaw_degrees))
+		_set_pitch(pitch_degrees - pitch_delta)
+	else:
+		var look_delta: Vector2 = InputRouter.consume_look_delta()
+		var sensitivity: float = SettingsManager.mouse_sensitivity
+		if InputRouter.active_device == "touch":
+			sensitivity *= 1.0
+		body.rotate_y(deg_to_rad(-look_delta.x * sensitivity))
+		_set_pitch(pitch_degrees - look_delta.y * sensitivity * invert_y)
+
+
+func set_pitch_degrees(value: float) -> void:
+	_set_pitch(value)
+
+
+func _set_pitch(value: float) -> void:
+	pitch_degrees = clampf(value, minimum_pitch_degrees, maximum_pitch_degrees)
+	rotation.x = deg_to_rad(pitch_degrees)
