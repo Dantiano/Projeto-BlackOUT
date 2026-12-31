@@ -1,0 +1,24 @@
+extends CharacterBody3D
+## Player root: owns the physical body and coordinates local gameplay components.
+
+@export var movement_controller_path: NodePath = ^"MovementController"
+@export var camera_controller_path: NodePath = ^"CameraPivot"
+
+@onready var movement_controller: Node = get_node_or_null(movement_controller_path)
+@onready var camera_controller: Node3D = get_node_or_null(camera_controller_path) as Node3D
+
+
+func _ready() -> void:
+	if movement_controller == null:
+		push_error("PlayerController: MovementController node is missing.")
+	if camera_controller == null:
+		push_error("PlayerController: CameraPivot node is missing.")
+	floor_snap_length = 0.25
+	floor_max_angle = deg_to_rad(48.0)
+
+
+func _physics_process(delta: float) -> void:
+	if camera_controller != null and camera_controller.has_method("update_camera"):
+		camera_controller.call("update_camera", self, delta)
+	if movement_controller != null and movement_controller.has_method("update_movement"):
+		movement_controller.call("update_movement", self, delta)
