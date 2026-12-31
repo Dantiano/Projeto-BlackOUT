@@ -21,6 +21,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func update_camera(body: CharacterBody3D, delta: float) -> void:
+	# Always drain accumulated pointer input so switching from gamepad cannot cause a stale camera jump.
+	var pointer_delta: Vector2 = InputRouter.consume_look_delta()
 	var invert_y: float = -1.0 if SettingsManager.invert_y_axis else 1.0
 	if InputRouter.active_device == "gamepad":
 		var stick: Vector2 = InputRouter.get_look_axis()
@@ -29,12 +31,9 @@ func update_camera(body: CharacterBody3D, delta: float) -> void:
 		body.rotate_y(deg_to_rad(-yaw_degrees))
 		_set_pitch(pitch_degrees - pitch_delta)
 	else:
-		var look_delta: Vector2 = InputRouter.consume_look_delta()
 		var sensitivity: float = SettingsManager.mouse_sensitivity
-		if InputRouter.active_device == "touch":
-			sensitivity *= 1.0
-		body.rotate_y(deg_to_rad(-look_delta.x * sensitivity))
-		_set_pitch(pitch_degrees - look_delta.y * sensitivity * invert_y)
+		body.rotate_y(deg_to_rad(-pointer_delta.x * sensitivity))
+		_set_pitch(pitch_degrees - pointer_delta.y * sensitivity * invert_y)
 
 
 func set_pitch_degrees(value: float) -> void:
