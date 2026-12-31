@@ -55,12 +55,23 @@ Incluído na fundação nativa:
 Fora do escopo desta fase (reservado à Fase 02+):
 - Movimentação FPS, câmera de jogador, armas, combate, bots, mapas de produção e HUD touch final.
 
+## Testes automatizados nativos (Godot 4.8)
+
+```bash
+godot --headless --editor --quit --path .
+godot --headless --path . --script res://tests/phase_01_runner.gd
+```
+
+O protótipo Web em `src/` contém `.gdignore` para não ser escaneado pelo Godot. Caso execute `npm install` ou `npm run build` no mesmo diretório, crie também `.gdignore` em `node_modules/` e `dist/` (já listados no `.gitignore`).
+
 ## Documentação e Auditoria
 
 - Arquitetura: `docs/architecture/ARCHITECTURE.md`
 - Checklist de aceite: `docs/architecture/PHASE_01_CHECKLIST.md`
 - Relatório de auditoria da Fase 01: `docs/test_reports/PHASE_01_AUDIT.md`
+- Relatório de testes nativos (Godot 4.8-stable): `docs/test_reports/PHASE_01_RUNTIME_TESTS.md`
 
 ## Status de validação
 
-As correções estáticas de código e InputMap foram aplicadas, mas **a execução nativa no Godot 4.8-stable, a exportação Android e o teste em hardware físico ainda não foram executados** no ambiente de auditoria. Consulte `docs/test_reports/PHASE_01_AUDIT.md` para o parecer completo.
+- **Núcleo nativo (headless, `Godot 4.8.stable.official.6b1d9928d`):** importação limpa, `boot.tscn` executada com `rendering_method = mobile` e **`95/95` testes aprovados** (`3` não executados: gamepad físico, renderização GPU/FPS e Android).
+- **Parecer:** **APROVADA COM RESSALVAS** para o núcleo nativo; **homologação Android pendente** de SDK/JDK e dispositivo físico.

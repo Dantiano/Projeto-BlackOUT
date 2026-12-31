@@ -1,0 +1,7 @@
+# Local generated caches and dependencies
+.godot/
+node_modules/
+dist/
+.vite/
+*.import
+*.tmp
