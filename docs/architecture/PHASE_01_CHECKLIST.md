@@ -28,5 +28,7 @@
 - [ ] Configurar Android SDK/JDK e gerar APK de teste.
 - [ ] Executar e validar em dispositivo Android físico.
 
-## Sincronização Remota (PENDENTE)
-- [ ] Confirmar push/sync das alterações corrigidas para a branch `main` de `https://github.com/Dantiano/Projeto-BlackOUT`.
+## Sincronização Remota (CONCLUÍDA)
+- [x] Alterações de auditoria e correções sincronizadas na branch `main`.
+- Commit remoto confirmado: `944aa16100754f7440703b85e5f7585beeccb7a9`.
+- [ ] Validação nativa no Godot 4.8-stable permanece pendente.
