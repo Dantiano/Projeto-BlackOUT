@@ -59,6 +59,23 @@ func _run() -> void:
 		_assert(is_equal_approx(float(movement.call("get_target_speed")), 2.8), "Crouch action overrides sprint speed")
 		InputRouter.set_virtual_action(&"crouch", false)
 
+		# Exercise real CharacterBody3D movement against the test floor.
+		var start_z: float = player.global_position.z
+		InputRouter.set_virtual_action(&"move_forward", true)
+		for frame: int in range(30):
+			await physics_frame
+		InputRouter.set_virtual_action(&"move_forward", false)
+		_assert(player.global_position.z < start_z - 0.25, "Forward input moves the player through physics")
+
+		# Crouch must physically shorten the capsule while held.
+		InputRouter.set_virtual_action(&"crouch", true)
+		for frame: int in range(20):
+			await physics_frame
+		var collision: CollisionShape3D = player.get_node(^"CollisionShape3D") as CollisionShape3D
+		var capsule: CapsuleShape3D = collision.shape as CapsuleShape3D
+		_assert(capsule.height < 1.8, "Crouch reduces the physical capsule height")
+		InputRouter.set_virtual_action(&"crouch", false)
+
 	if camera_pivot != null:
 		camera_pivot.call("set_pitch_degrees", 120.0)
 		_assert(is_equal_approx(float(camera_pivot.get("pitch_degrees")), 85.0), "Camera pitch clamps at upper limit")
